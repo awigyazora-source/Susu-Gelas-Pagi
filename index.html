@@ -62,44 +62,8 @@
       }
     }
   </script>
-  <style>
-    body {
-      background-color: #FAF8F5;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      color: #374151;
-      overflow-x: hidden;
-    }
-    .font-cute {
-      font-family: 'Fredoka', cursive;
-    }
-    /* Hide scrollbar for neat pills and drawer */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    /* Custom soft shadow */
-    .soft-shadow {
-      box-shadow: 0 10px 25px -5px rgba(102, 128, 94, 0.12), 0 8px 10px -6px rgba(102, 128, 94, 0.08);
-    }
-    .bottle-sheen {
-      position: relative;
-      overflow: hidden;
-    }
-    .bottle-sheen::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 15%;
-      width: 18%;
-      height: 100%;
-      background: linear-gradient(90deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.05) 100%);
-      pointer-events: none;
-      border-radius: 9999px;
-    }
-  </style>
+  <!-- Memanggil file CSS eksternal -->
+<link rel="stylesheet" href="style.css">
 </head>
 <body class="antialiased min-h-screen flex flex-col selection:bg-brand-sage selection:text-white">
 

@@ -33,6 +33,8 @@ const CONFIG = {
 
 
 /* ---------- 2. DATA ---------- */
+// Tiap produk boleh punya foto sendiri: tambahkan  image: 'images/nama-file.jpg'
+// Kalau field image tidak ada, kartu otomatis memakai gambar botol buatan CSS.
 const products = [
   {
     id: 'gp-orig',
@@ -239,6 +241,24 @@ function scrollToCatalog() {
   $('menu-katalog').scrollIntoView({ behavior: 'smooth' });
 }
 
+// Visual produk: foto (kalau ada field image) atau botol buatan CSS
+function productVisual(p) {
+  if (p.image) {
+    return `<img src="${p.image}" alt="${p.name}" loading="lazy" class="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">`;
+  }
+  return `
+    <div class="flex flex-col items-center transition-transform duration-300 group-hover:scale-110">
+      <div class="w-14 h-4 bg-white border border-gray-300 rounded-t-lg shadow-inner z-10"></div>
+      <div class="w-20 h-36 rounded-b-3xl bottle-sheen shadow-lg flex flex-col justify-between p-2 items-center text-center border border-white/60" style="background-color: ${p.bgColor};">
+        <div class="mt-1">
+          <p class="text-[9px] font-extrabold uppercase tracking-tighter" style="color: ${p.textColor};">GELAS PAGI</p>
+          <p class="text-[7px] font-medium leading-none opacity-80" style="color: ${p.textColor};">Fresh milk for brighter day</p>
+        </div>
+        <i class="fa-solid ${p.accentIcon} text-lg mb-2 opacity-60" style="color: ${p.textColor};"></i>
+      </div>
+    </div>`;
+}
+
 function renderProductCards() {
   const grid = $('productGrid');
   const emptyNotice = $('emptySearchNotice');
@@ -265,16 +285,7 @@ function renderProductCards() {
           <span class="absolute top-3 left-3 text-[11px] font-bold px-2.5 py-1 rounded-full ${p.badgeColor} shadow-sm z-10">${p.badge}</span>
           <span class="absolute top-3 right-3 text-xs font-mono font-semibold text-gray-500 bg-white/70 px-2 py-0.5 rounded-full">${p.volume}</span>
 
-          <div class="flex flex-col items-center transition-transform duration-300 group-hover:scale-110">
-            <div class="w-14 h-4 bg-white border border-gray-300 rounded-t-lg shadow-inner z-10"></div>
-            <div class="w-20 h-36 rounded-b-3xl bottle-sheen shadow-lg flex flex-col justify-between p-2 items-center text-center border border-white/60" style="background-color: ${p.bgColor};">
-              <div class="mt-1">
-                <p class="text-[9px] font-extrabold uppercase tracking-tighter" style="color: ${p.textColor};">GELAS PAGI</p>
-                <p class="text-[7px] font-medium leading-none opacity-80" style="color: ${p.textColor};">Fresh milk for brighter day</p>
-              </div>
-              <i class="fa-solid ${p.accentIcon} text-lg mb-2 opacity-60" style="color: ${p.textColor};"></i>
-            </div>
-          </div>
+          ${productVisual(p)}
         </div>
 
         <h3 class="font-cute text-xl font-bold text-gray-800 leading-snug group-hover:text-brand-sageDark transition-colors">${p.name}</h3>

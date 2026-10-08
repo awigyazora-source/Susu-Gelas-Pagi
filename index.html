@@ -6,6 +6,13 @@
   <title>Gelas Pagi - Fresh Milk for a Brighter Day</title>
   <meta name="description" content="Susu segar botol Gelas Pagi dengan berbagai pilihan rasa, dikirim dingin sampai depan pintu.">
 
+  <!-- Preview saat link dibagikan (WhatsApp, Instagram, dll) -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://susu-gelas-pagi.vercel.app/">
+  <meta property="og:title" content="Gelas Pagi - Fresh Milk for a Brighter Day">
+  <meta property="og:description" content="Susu segar botol Gelas Pagi dengan 5 pilihan rasa, dikirim dingin sampai depan pintu.">
+  <meta property="og:image" content="https://susu-gelas-pagi.vercel.app/images/varian-botol.jpg">
+
   <!-- Tailwind CSS (CDN: cocok untuk belajar. Untuk produksi, sebaiknya di-build) -->
   <script src="https://cdn.tailwindcss.com"></script>
 
@@ -204,75 +211,18 @@
           </div>
         </div>
 
-        <!-- Visual botol hero -->
+        <!-- Foto hero: lineup 5 rasa -->
         <div class="lg:col-span-5 relative flex justify-center">
-          <div class="relative bg-brand-sage/20 p-6 rounded-3xl border border-brand-sage/30 shadow-2xl backdrop-blur-sm max-w-md w-full">
-            <div class="text-center mb-3">
-              <span class="text-xs font-semibold tracking-wider text-brand-sageDark uppercase bg-white/70 px-3 py-1 rounded-full">✨ Botol Gemas Koleksi Kami ✨</span>
-            </div>
-
-            <div class="flex items-end justify-center gap-2 py-4">
-              <!-- Chocolate -->
-              <div class="flex flex-col items-center cursor-pointer transition-transform hover:-translate-y-2">
-                <div class="w-12 h-3.5 bg-white border border-gray-300 rounded-t-md shadow-inner"></div>
-                <div class="w-14 h-28 rounded-b-2xl bottle-sheen shadow-md flex flex-col justify-between p-1 items-center" style="background-color: #d7a499;">
-                  <span class="text-[9px] font-bold text-white bg-black/20 rounded px-1 mt-1">Choco</span>
-                  <i class="fa-solid fa-heart text-white/50 text-xs mb-2"></i>
-                </div>
-                <span class="text-[10px] font-semibold text-gray-500 mt-1">Chocolate</span>
-              </div>
-
-              <!-- Oreo -->
-              <div class="flex flex-col items-center cursor-pointer transition-transform hover:-translate-y-2">
-                <div class="w-12 h-3.5 bg-white border border-gray-300 rounded-t-md shadow-inner"></div>
-                <div class="w-14 h-32 rounded-b-2xl bottle-sheen shadow-md flex flex-col justify-between p-1 items-center" style="background-color: #a4a9ad;">
-                  <span class="text-[9px] font-bold text-white bg-black/25 rounded px-1 mt-1">Oreo</span>
-                  <i class="fa-solid fa-cookie-bite text-white/50 text-xs mb-2"></i>
-                </div>
-                <span class="text-[10px] font-semibold text-gray-500 mt-1">Oreo</span>
-              </div>
-
-              <!-- Original (tengah) -->
-              <div class="flex flex-col items-center cursor-pointer transition-transform hover:-translate-y-3 scale-110">
-                <div class="w-14 h-4 bg-white border border-gray-300 rounded-t-md shadow-inner"></div>
-                <div class="w-16 h-36 rounded-b-2xl bottle-sheen shadow-lg flex flex-col justify-between p-1 items-center border border-white" style="background-color: #f6eedb;">
-                  <span class="text-[9px] font-bold text-amber-900 bg-amber-100/90 rounded px-1.5 mt-1">Original</span>
-                  <div class="text-center">
-                    <p class="text-[8px] font-bold text-gray-700 leading-none">GELAS</p>
-                    <p class="text-[8px] font-bold text-gray-700 leading-none">PAGI</p>
-                  </div>
-                  <i class="fa-solid fa-droplet text-amber-600/50 text-xs mb-2"></i>
-                </div>
-                <span class="text-[10px] font-bold text-brand-sageDark mt-1">Original</span>
-              </div>
-
-              <!-- Melon -->
-              <div class="flex flex-col items-center cursor-pointer transition-transform hover:-translate-y-2">
-                <div class="w-12 h-3.5 bg-white border border-gray-300 rounded-t-md shadow-inner"></div>
-                <div class="w-14 h-28 rounded-b-2xl bottle-sheen shadow-md flex flex-col justify-between p-1 items-center" style="background-color: #9cd178;">
-                  <span class="text-[9px] font-bold text-white bg-black/20 rounded px-1 mt-1">Melon</span>
-                  <i class="fa-solid fa-leaf text-white/50 text-xs mb-2"></i>
-                </div>
-                <span class="text-[10px] font-semibold text-gray-500 mt-1">Melon</span>
-              </div>
-
-              <!-- Vanilla -->
-              <div class="flex flex-col items-center cursor-pointer transition-transform hover:-translate-y-2">
-                <div class="w-12 h-3.5 bg-white border border-gray-300 rounded-t-md shadow-inner"></div>
-                <div class="w-14 h-28 rounded-b-2xl bottle-sheen shadow-md flex flex-col justify-between p-1 items-center" style="background-color: #faebd7;">
-                  <span class="text-[9px] font-bold text-amber-900 bg-black/10 rounded px-1 mt-1">Vanilla</span>
-                  <i class="fa-solid fa-seedling text-amber-700/40 text-xs mb-2"></i>
-                </div>
-                <span class="text-[10px] font-semibold text-gray-500 mt-1">Vanilla</span>
-              </div>
-            </div>
-
-            <div class="mt-4 bg-white/90 rounded-2xl p-3 text-center text-xs text-gray-600 shadow-sm flex items-center justify-center gap-3">
-              <span class="flex items-center gap-1.5 text-brand-sageDark font-semibold">
-                <i class="fa-solid fa-circle-check text-brand-sage"></i> Botol 250ml Gemas
-              </span>
-              <span class="text-gray-400">|</span>
-              <span class="text-gray-500">Simpan di kulkas</span>
+          <div class="relative w-full max-w-sm">
+            <div class="absolute -inset-3 bg-brand-sage/20 rounded-[2rem] rotate-2"></div>
+            <img
+              src="images/varian-botol.jpg"
+              alt="Lima varian susu botol Gelas Pagi: Chocolate, Choco Oreo, Original, Melon, dan Vanilla"
+              width="607" height="813"
+              fetchpriority="high"
+              class="relative w-full aspect-[3/4] object-cover rounded-3xl shadow-2xl border-4 border-white">
+            <div class="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-white rounded-full px-4 py-2 shadow-lg text-xs font-semibold text-brand-sageDark whitespace-nowrap flex items-center gap-2">
+              <i class="fa-solid fa-circle-check text-brand-sage"></i> Botol 250ml · 5 pilihan rasa
             </div>
           </div>
         </div>
@@ -307,6 +257,36 @@
       <p class="text-gray-500 text-sm mt-1">Coba kata kunci lain seperti "Melon", "Oreo", atau "Bundle".</p>
       <button onclick="resetSearchAndFilter()" class="mt-4 px-4 py-2 rounded-xl bg-brand-sage text-white text-xs font-semibold">Tampilkan Semua Produk</button>
     </div>
+
+    <!-- ===================== FOTO: DINGIN & SEGAR ===================== -->
+    <section class="mt-20 pt-12 border-t border-gray-200">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center max-w-5xl mx-auto">
+        <img
+          src="images/botol-es.jpg"
+          alt="Tiga botol susu Gelas Pagi rasa Chocolate, Original, dan Melon di atas es batu"
+          width="612" height="814"
+          loading="lazy"
+          class="w-full max-w-sm mx-auto md:max-w-none aspect-[4/5] object-cover rounded-3xl shadow-xl border-4 border-white">
+
+        <div class="space-y-4 text-center md:text-left">
+          <span class="inline-block text-xs font-bold uppercase tracking-widest text-brand-sageDark bg-brand-sageLight px-3 py-1 rounded-full">Dingin & Segar</span>
+          <h2 class="font-cute text-3xl sm:text-4xl text-brand-charcoal leading-tight">Dingin banget, siap diminum kapan saja</h2>
+          <p class="text-gray-600 text-sm sm:text-base leading-relaxed">
+            Setiap botol dikemas bersama ice gel dan tas pendingin supaya tetap dingin saat sampai di tanganmu. Tinggal buka, minum, dan mulai harimu.
+          </p>
+          <ul class="text-sm text-gray-600 space-y-2 inline-block text-left">
+            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-sage"></i> Botol 250 ml yang pas di genggaman</li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-sage"></i> Dikirim dengan ice gel dan tas pendingin</li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-sage"></i> Level manis dan topping bisa diatur</li>
+          </ul>
+          <div>
+            <a href="#menu-katalog" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-brand-sage hover:bg-brand-sageDark text-white font-cute text-base font-bold shadow-lg shadow-brand-sage/25 transition-all hover:-translate-y-0.5">
+              <i class="fa-solid fa-cart-plus"></i> Pilih Rasa Favoritmu
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- ===================== KEUNGGULAN ===================== -->
     <section class="mt-20 pt-12 border-t border-gray-200">

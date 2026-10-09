@@ -666,15 +666,7 @@ Mohon diproses ya kak. Terima kasih! ✨`;
   const url = `https://wa.me/${CONFIG.WA_NUMBER}?text=${encodeURIComponent(message)}`;
 
   // Buka WhatsApp, lalu kosongkan keranjang
-   const url = `https://wa.me/${CONFIG.WA_NUMBER}?text=${encodeURIComponent(message)}`;
-
-  const opened = window.open(url, '_blank');
-
-  if (!opened) {
-    showToast('Popup diblokir. Izinkan popup, lalu coba lagi.', 'error');
-    return; // cart tidak dihapus
-  }
-
+  window.open(url, '_blank');
   cart = [];
   pendingOrder = null;
   closeCheckoutModal();

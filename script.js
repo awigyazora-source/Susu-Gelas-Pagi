@@ -16,7 +16,7 @@
 /* ---------- 1. CONFIG ---------- */
 const CONFIG = {
   // TODO: ganti dengan nomor WhatsApp usahamu (format 62..., tanpa + dan tanpa 0 di depan)
-  WA_NUMBER: '6281234567890',
+  WA_NUMBER: '62881080014640',
 
   VOUCHER_CODE: 'PAGICERIA',
   VOUCHER_PERCENT: 15,

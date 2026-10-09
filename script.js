@@ -665,11 +665,6 @@ Mohon diproses ya kak. Terima kasih! ✨`;
 
   const url = `https://wa.me/${CONFIG.WA_NUMBER}?text=${encodeURIComponent(message)}`;
 
-  // Buka WhatsApp, lalu kosongkan keranjang
-   const url = `https://wa.me/${CONFIG.WA_NUMBER}?text=${encodeURIComponent(message)}`;
-
-  const opened = window.open(url, '_blank');
-
   window.open(url, '_blank');
   cart = [];
   pendingOrder = null;

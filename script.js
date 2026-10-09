@@ -670,11 +670,7 @@ Mohon diproses ya kak. Terima kasih! ✨`;
 
   const opened = window.open(url, '_blank');
 
-  if (!opened) {
-    showToast('Popup diblokir. Izinkan popup, lalu coba lagi.', 'error');
-    return; // cart tidak dihapus
-  }
-
+  window.open(url, '_blank');
   cart = [];
   pendingOrder = null;
   closeCheckoutModal();

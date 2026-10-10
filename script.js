@@ -76,7 +76,7 @@ const products = [
     borderCol: '#898D91',
     textColor: '#2E3236',
     accentIcon: 'fa-cookie-bite',
-    description: 'Remahan biskuit cokelat berpadu susu gurih. Teksturnya rich dan memanjakan lidah.'
+    description: 'Cokelat berpadu susu gurih. Teksturnya rich dan memanjakan lidah.'
   },
   {
     id: 'gp-choco',
@@ -111,7 +111,7 @@ const products = [
     name: 'Bundle Sarapan Ceria (4 Botol)',
     price: 55000,
     category: 'bundle',
-    volume: '3 x 250 ml',
+    volume: '4 x 250 ml',
     badge: 'Paling Hemat 🎉',
     badgeColor: 'bg-brand-sage text-white',
     bgColor: '#E2EBDD',

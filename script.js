@@ -94,7 +94,7 @@ const products = [
   },
   {
     id: 'gp-vanilla',
-    name: 'Creamy Vanilla Bean',
+    name: 'Creamy Vanilla',
     price: 19000,
     category: 'best',
     volume: '250 ml',
@@ -108,7 +108,7 @@ const products = [
   },
   {
     id: 'gp-bundle',
-    name: 'Bundle Sarapan Ceria (3 Botol)',
+    name: 'Bundle Sarapan Ceria (4 Botol)',
     price: 55000,
     category: 'bundle',
     volume: '3 x 250 ml',

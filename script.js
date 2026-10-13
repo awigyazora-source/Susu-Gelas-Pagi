@@ -325,12 +325,74 @@ function openCustomizeModal(productId) {
   if (!product) return;
 
   activeProduct = product;
-  selectedToppings = [];
+  $('modalNoteInput').value = '';$('bundleFlavorInput').value = '';
 
+  // Atur kemanisan default
+  selectedSugar = product.allowCustomSugar ? 'Plain (0% - Original Murni)' : 'Standar Resep';
+  setOption('sugar', selectedSugar);
+  setOption('temp', DEFAULT_TEMP);
+
+  // Jika produk adalah Original, tampilkan pilihan kemanisan; jika bukan, sembunyikan atau set standar
+  const sugarContainer = $('sugarOptionContainer');
+  if (sugarContainer) {
+    sugarContainer.classList.toggle('hidden', !product.allowCustomSugar);
+  }
+
+  $('bundleFlavorBox').classList.toggle('hidden', product.category !== 'bundle');
+
+  $('modalProductName').textContent = product.name;
+  $('modalProductPrice').textContent = rupiah(product.price);
+  const bottle = $('modalBottleIcon');
+  bottle.style.backgroundColor = product.bgColor;
+  bottle.style.color = product.textColor;
+
+  $('modalCalculatedTotal').textContent = rupiah(product.price);$('customizeModal').classList.remove('hidden');
+}
+
+function confirmAddToCartFromModal() {
+  if (!activeProduct) return;
+
+  let note = $('modalNoteInput').value.trim();
+  if (activeProduct.category === 'bundle') {
+    const flavors = $('bundleFlavorInput').value.trim();
+    if (!flavors) {
+      showToast('Tuliskan varian rasa pilihanmu', 'error');
+      $('bundleFlavorInput').focus();
+      return;
+    }
+    note = `Rasa: ${flavors}` + (note ? ` | ${note}` : '');
+  }
+
+  const unitPrice = activeProduct.price;
+  const key = [activeProduct.id, selectedSugar, selectedTemp, note].join('|');
+
+  const existing = cart.find(i => i.key === key);
+  if (existing) {
+    existing.quantity += 1;
+  } else {
+    cart.push({
+      cartId: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      key,
+      productId: activeProduct.id,
+      name: activeProduct.name,
+      unitPrice,
+      sugar: selectedSugar,
+      temp: selectedTemp,
+      toppings: [], // Topping dihapus
+      note,
+      quantity: 1,
+      bgColor: activeProduct.bgColor
+    });
+  }
+
+  closeCustomizeModal();
+  updateCartUI();
+  showToast(`"${activeProduct.name}" berhasil ditambahkan! ✨`);
+}
   // reset isian
   $('modalNoteInput').value = '';
   $('bundleFlavorInput').value = '';
-  document.querySelectorAll('#toppingList input[type="checkbox"]').forEach(cb => (cb.checked = false));
+ 
   setOption('sugar', DEFAULT_SUGAR);
   setOption('temp', DEFAULT_TEMP);
 
@@ -615,7 +677,23 @@ function handleOrderSubmission(event) {
     showQrisModal();
     return;
   }
-
+// Simpan riwayat pesanan ke database lokal untuk dibaca di Admin Panel
+function saveOrderToAdminHistory(order, items, totals) {
+  try {
+    const raw = localStorage.getItem(CONFIG.ORDERS_STORAGE_KEY) || '[]';
+    const list = JSON.parse(raw);
+    list.unshift({
+      id: 'GP-' + Date.now().toString().slice(-6),
+      timestamp: new Date().toISOString(),
+      order,
+      items,
+      totals
+    });
+    localStorage.setItem(CONFIG.ORDERS_STORAGE_KEY, JSON.stringify(list));
+  } catch (e) {
+    console.error(e);
+  }
+}
   sendOrderToWhatsApp(pendingOrder);
 }
 

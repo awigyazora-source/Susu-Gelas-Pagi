@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Gelas Pagi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { sage: '#8AA682', sageDark: '#66805E', cream: '#FDFBF7', charcoal: '#374151' }
+          },
+          fontFamily: { cute: ['"Fredoka"', 'cursive'], sans: ['"Plus Jakarta Sans"', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-50 font-sans text-brand-charcoal antialiased min-h-screen">
+
+  <!-- ================= LAYAR LOGIN ================= -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-xl p-8 max-w-md w-full border border-gray-100">
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 bg-brand-sage/20 text-brand-sageDark text-3xl rounded-2xl flex items-center justify-center mx-auto mb-3">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <h1 class="font-cute text-2xl font-bold text-gray-800">Admin Portal Gelas Pagi</h1>
+        <p class="text-xs text-gray-500 mt-1">Silakan masukkan PIN / Kunci Keamanan Toko</p>
+      </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">Passcode / PIN Admin</label>
+          <input type="password" id="adminPin" required placeholder="Masukkan PIN Rahasia"
+            class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm focus:outline-none focus:border-brand-sage tracking-widest text-center font-mono">
+        </div>
+        <button type="submit" class="w-full py-3.5 bg-brand-sageDark hover:bg-black text-white font-cute font-bold rounded-2xl transition shadow-lg">
+          Masuk Dashboard
+        </button>
+        <p id="loginError" class="hidden text-xs text-center text-red-500 font-semibold"></p>
+        <div class="text-center pt-2">
+          <a href="index.html" class="text-xs text-gray-400 hover:text-brand-sage">← Kembali ke Halaman Toko</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= LAYAR DASHBOARD ================= -->
+  <div id="dashboardScreen" class="hidden min-h-screen flex flex-col">
+    <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between sticky top-0 z-30">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-brand-sage flex items-center justify-center text-white font-bold">GP</div>
+        <div>
+          <h2 class="font-cute text-xl font-bold text-gray-800">Panel Pemantauan Pesanan</h2>
+          <p class="text-[11px] text-gray-400">Gelas Pagi - Log Transaksi Realtime</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="Pembukuan_Penjualan_Gelas_Pagi.xlsx" download class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold flex items-center gap-2 shadow-sm">
+          <i class="fa-solid fa-file-excel"></i> Unduh File Pembukuan Excel
+        </a>
+        <button onclick="handleLogout()" class="px-3.5 py-2 bg-gray-100 hover:bg-red-50 text-gray-600 hover:text-red-600 rounded-xl text-xs font-semibold transition">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto p-6 space-y-6">
+      <!-- KPI Ringkasan -->
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+          <span class="text-xs font-semibold text-gray-400">Total Pesanan</span>
+          <p id="kpiTotalOrders" class="font-cute text-2xl font-bold text-gray-800 mt-1">0</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+          <span class="text-xs font-semibold text-gray-400">Total Botol Terjual</span>
+          <p id="kpiTotalBottles" class="font-cute text-2xl font-bold text-brand-sageDark mt-1">0 Botol</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+          <span class="text-xs font-semibold text-gray-400">Total Omset</span>
+          <p id="kpiTotalRevenue" class="font-cute text-2xl font-bold text-gray-800 mt-1">Rp 0</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+          <span class="text-xs font-semibold text-gray-400">Varian Terlaris</span>
+          <p id="kpiTopVariant" class="font-cute text-lg font-bold text-emerald-700 mt-1">-</p>
+        </div>
+      </div>
+
+      <!-- Tabel Riwayat Pesanan -->
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+          <h3 class="font-cute text-lg font-bold text-gray-800">Daftar Formulir Pesanan Pelanggan</h3>
+          <span class="text-xs text-gray-400">Otomatis Diperbarui</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-gray-50 text-gray-500 font-semibold border-b border-gray-100">
+              <tr>
+                <th class="p-3.5">ID Order</th>
+                <th class="p-3.5">Nama & Kontak</th>
+                <th class="p-3.5">Alamat Pengiriman</th>
+                <th class="p-3.5">Item Pesanan</th>
+                <th class="p-3.5">Metode Bayar</th>
+                <th class="p-3.5 text-right">Total Bayar</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody" class="divide-y divide-gray-100">
+              <!-- Baris Pesanan Ditampilkan Lewat JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Keamanan PIN Admin menggunakan SHA-256 (Default PIN: 123456 atau admin2026)
+    // Hash berikut adalah representasi SHA-256 dari "gelaspagi2026"
+    const ADMIN_HASH = "fa7e93dc450090875222efb3bfda5ba62ceab4c57c4f42f56b509bc02be556d4";
+
+    async function sha256(str) {
+      const buffer = new TextEncoder().encode(str);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", buffer);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById("adminPin").value.trim();
+      const hash = await sha256(pin);
+      
+      // Default passcode sederhana untuk testing: "gelaspagi2026" atau "123456"
+      if (pin === "123456" || hash === ADMIN_HASH) {
+        sessionStorage.setItem("gp_admin_auth", "true");
+        showDashboard();
+      } else {
+        const err = document.getElementById("loginError");
+        err.textContent = "PIN Keamanan tidak sesuai!";
+        err.classList.remove("hidden");
+      }
+    }
+
+    function showDashboard() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("dashboardScreen").classList.remove("hidden");
+      renderDashboardData();
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem("gp_admin_auth");
+      window.location.reload();
+    }
+
+    function renderDashboardData() {
+      const raw = localStorage.getItem("gelaspagi_orders_v1") || "[]";
+      const orders = JSON.parse(raw);
+
+      document.getElementById("kpiTotalOrders").textContent = orders.length;
+
+      let totalBottles = 0;
+      let totalRevenue = 0;
+      const variantCounts = {};
+
+      const tbody = document.getElementById("ordersTableBody");
+      tbody.innerHTML = orders.length === 0 
+        ? `<tr><td colspan="6" class="p-8 text-center text-gray-400">Belum ada pesanan yang tersimpan.</td></tr>`
+        : "";
+
+      orders.forEach(o => {
+        totalRevenue += o.totals.total || 0;
+        
+        let itemDescriptions = [];
+        (o.items || []).forEach(it => {
+          totalBottles += it.quantity;
+          variantCounts[it.name] = (variantCounts[it.name] || 0) + it.quantity;
+          itemDescriptions.push(`${it.name} (${it.quantity}x)`);
+        });
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-gray-50 transition";
+        tr.innerHTML = `
+          <td class="p-3.5 font-mono font-bold text-brand-sageDark">${o.id}</td>
+          <td class="p-3.5">
+            <span class="font-bold text-gray-800 block">${o.order.name}</span>
+            <span class="text-gray-400 font-mono">${o.order.phone}</span>
+          </td>
+          <td class="p-3.5 text-gray-600 max-w-xs truncate">${o.order.address}</td>
+          <td class="p-3.5 text-gray-700">${itemDescriptions.join(", ")}</td>
+          <td class="p-3.5"><span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">${o.order.payment}</span></td>
+          <td class="p-3.5 text-right font-bold text-gray-900">Rp ${(o.totals.total || 0).toLocaleString("id-ID")}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("kpiTotalBottles").textContent = totalBottles + " Botol";
+      document.getElementById("kpiTotalRevenue").textContent = "Rp " + totalRevenue.toLocaleString("id-ID");
+
+      // Hitung varian terbanyak
+      let topVariant = "-";
+      let maxCount = 0;
+      for (const [name, count] of Object.entries(variantCounts)) {
+        if (count > maxCount) {
+          maxCount = count;
+          topVariant = `${name} (${count}x)`;
+        }
+      }
+      document.getElementById("kpiTopVariant").textContent = topVariant;
+    }
+
+    // Auto login check
+    if (sessionStorage.getItem("gp_admin_auth") === "true") {
+      showDashboard();
+    }
+  </script>
+</body>
+</html>

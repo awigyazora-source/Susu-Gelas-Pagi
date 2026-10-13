@@ -408,7 +408,7 @@ function confirmAddToCartFromModal() {
 
   updateModalCalculatedTotal();
   $('customizeModal').classList.remove('hidden');
-}
+
 
 function closeCustomizeModal() {
   $('customizeModal').classList.add('hidden');

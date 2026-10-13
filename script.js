@@ -15,31 +15,29 @@
 
 /* ---------- 1. CONFIG ---------- */
 const CONFIG = {
-  // TODO: ganti dengan nomor WhatsApp usahamu (format 62..., tanpa + dan tanpa 0 di depan)
   WA_NUMBER: '62881080014640',
-
   VOUCHER_CODE: 'PAGICERIA',
   VOUCHER_PERCENT: 15,
 
-  SHIPPING_FEE: 10000,        // ongkir flat
-  FREE_SHIPPING_MIN: 75000,   // belanja segini (sebelum diskon) = gratis ongkir
+  // GRATIS FULL ONGKIR 100% UNTUK SEMUA TRANSAKSI
+  SHIPPING_FEE: 0,
+  FREE_SHIPPING_MIN: 0,
 
-  // TODO: isi dengan nama file gambar QRIS asli milikmu, contoh: 'qris.png'
-  // Kalau dikosongkan, yang tampil hanya QR contoh (demo) beserta peringatan.
+  // DISKON OTOMATIS PEMBELIAN VOLUME BESAR
+  BULK_MIN_QTY: 8,
+  BULK_DISCOUNT_PERCENT: 10,
+
   QRIS_IMAGE_URL: '',
-
   STORAGE_KEY: 'gelaspagi_cart_v1',
+  ORDERS_STORAGE_KEY: 'gelaspagi_orders_v1'
 };
 
-
-/* ---------- 2. DATA ---------- */
-// Tiap produk boleh punya foto sendiri: tambahkan  image: 'images/nama-file.jpg'
-// Kalau field image tidak ada, kartu otomatis memakai gambar botol buatan CSS.
+/* ---------- 2. DATA PRODUK ---------- */
 const products = [
   {
     id: 'gp-orig',
     name: 'Original Fresh Milk',
-    price: 18000,
+    price: 8000, // FIX: Rp 8.000
     category: 'best',
     volume: '250 ml',
     badge: 'Best Seller ⭐',
@@ -48,12 +46,13 @@ const products = [
     borderCol: '#E8DBC0',
     textColor: '#685437',
     accentIcon: 'fa-cow',
-    description: 'Susu sapi segar dengan rasa gurih lembut tanpa tambahan gula berlebih.'
+    allowCustomSugar: true, // Khusus Original bisa request kemanisan
+    description: 'Susu sapi murni pilihan tanpa pemanis buatan. Tersedia opsi plain dan request manis.'
   },
   {
     id: 'gp-melon',
     name: 'Sweet Melon Splash',
-    price: 20000,
+    price: 9000, // FIX: Rp 9.000
     category: 'fruit',
     volume: '250 ml',
     badge: 'Segar Viral 🍈',
@@ -62,12 +61,13 @@ const products = [
     borderCol: '#89C25D',
     textColor: '#335E17',
     accentIcon: 'fa-leaf',
-    description: 'Perpaduan lembutnya susu segar dengan rasa melon manis. Dinginnya bikin mood melek seketika!'
+    allowCustomSugar: false,
+    description: 'Perpaduan lembutnya susu segar dengan rasa melon manis segar.'
   },
   {
     id: 'gp-oreo',
     name: 'Choco Oreo Bliss',
-    price: 22000,
+    price: 9000, // FIX: Rp 9.000
     category: 'choco',
     volume: '250 ml',
     badge: 'Favorit Semua 🍪',
@@ -76,12 +76,12 @@ const products = [
     borderCol: '#898D91',
     textColor: '#2E3236',
     accentIcon: 'fa-cookie-bite',
-    description: 'Cokelat berpadu susu gurih. Teksturnya rich dan memanjakan lidah.'
+    description: 'Cokelat berpadu susu gurih dengan remahan biskuit oreo.'
   },
   {
     id: 'gp-choco',
     name: 'Silky Chocolate',
-    price: 20000,
+    price: 9000, // FIX: Rp 9.000
     category: 'choco',
     volume: '250 ml',
     badge: 'Rich Cocoa 🍫',
@@ -90,12 +90,12 @@ const products = [
     borderCol: '#BE8C81',
     textColor: '#572C24',
     accentIcon: 'fa-heart',
-    description: 'Cokelat pilihan berpadu susu segar, memberikan rasa selembut sutra.'
+    description: 'Cokelat pilihan berpadu susu segar, manis pas dan lembut.'
   },
   {
     id: 'gp-vanilla',
     name: 'Creamy Vanilla',
-    price: 19000,
+    price: 9000, // FIX: Rp 9.000
     category: 'best',
     volume: '250 ml',
     badge: 'Sweet Comfort 🌼',
@@ -104,12 +104,12 @@ const products = [
     borderCol: '#EAD7BF',
     textColor: '#6B583E',
     accentIcon: 'fa-seedling',
-    description: 'Aroma vanilla yang harum dan menenangkan. Cocok dinikmati bersama roti panggang atau sereal pagi.'
+    description: 'Aroma vanilla yang harum lembut dan menenangkan.'
   },
   {
     id: 'gp-bundle',
     name: 'Bundle Sarapan Ceria (4 Botol)',
-    price: 55000,
+    price: 55000, // Dibiarkan sesuai instruksi
     category: 'bundle',
     volume: '4 x 250 ml',
     badge: 'Paling Hemat 🎉',
@@ -118,22 +118,32 @@ const products = [
     borderCol: '#BFD4B7',
     textColor: '#3A5432',
     accentIcon: 'fa-boxes-packing',
-    description: 'Paket 3 botol susu favoritmu (pilih rasa bebas) lebih hemat, dengan tas pendingin dan ice gel.'
+    description: 'Paket botol susu favoritmu dengan kemasan pendingin praktis.'
   }
 ];
 
-const categories = [
-  { id: 'all',    label: '✨ Semua Rasa' },
-  { id: 'best',   label: '⭐ Best Seller' },
-  { id: 'choco',  label: '🍫 Cokelat & Oreo' },
-  { id: 'fruit',  label: '🍈 Buah Segar' },
-  { id: 'bundle', label: '🎁 Paket Hemat' }
-];
+/* ---------- KALKULASI TOTAL (DISKON 10% >= 8 BOTOL & FREE ONGKIR 100%) ---------- */
+function getTotals() {
+  const itemCount = cart.reduce((sum, i) => sum + i.quantity, 0);
+  const subtotal = cart.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
 
-const DEFAULT_SUGAR = 'Normal 100%';
-const DEFAULT_TEMP = 'Dingin Segar (Cold)';
+  // Cek diskon kupon manual vs diskon otomatis 8 botol ke atas (10%)
+  let autoDiscountPercent = 0;
+  if (itemCount >= CONFIG.BULK_MIN_QTY) {
+    autoDiscountPercent = CONFIG.BULK_DISCOUNT_PERCENT; // 10%
+  }
+  
+  // Ambil diskon tertinggi antara kupon PAGICERIA atau Promo Grosir 8 Botol
+  const activeDiscountRate = Math.max(appliedDiscountPercent, autoDiscountPercent);
+  const discount = Math.round(subtotal * (activeDiscountRate / 100));
 
+  // 100% Bebas Ongkir
+  const shipping = 0;
+  const freeShipping = true;
+  const total = Math.max(0, subtotal - discount + shipping);
 
+  return { itemCount, subtotal, discount, shipping, freeShipping, total, activeDiscountRate, isBulk: itemCount >= CONFIG.BULK_MIN_QTY };
+}
 /* ---------- 3. STATE ---------- */
 let currentCategory = 'all';
 let searchQuery = '';

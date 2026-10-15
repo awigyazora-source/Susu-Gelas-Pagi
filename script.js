@@ -32,6 +32,19 @@ const CONFIG = {
   ORDERS_STORAGE_KEY: 'gelaspagi_orders_v1'
 };
 
+
+/* ---------- KONSTANTA OPSI & KATEGORI ---------- */
+const DEFAULT_SUGAR = 'Normal 100%';
+const DEFAULT_TEMP = 'Dingin Segar (Cold)';
+
+const categories = [
+  { id: 'all',    label: 'Semua' },
+  { id: 'best',   label: 'Best Seller' },
+  { id: 'fruit',  label: 'Buah' },
+  { id: 'choco',  label: 'Cokelat' },
+  { id: 'bundle', label: 'Bundle' }
+];
+
 /* ---------- 2. DATA PRODUK ---------- */
 const products = [
   {
@@ -197,18 +210,6 @@ function loadCart() {
   } catch (e) { /* data rusak -> mulai dari kosong */ }
 }
 
-// Satu-satunya tempat menghitung total (dipakai keranjang, checkout, QRIS, WhatsApp)
-function getTotals() {
-  const itemCount = cart.reduce((sum, i) => sum + i.quantity, 0);
-  const subtotal = cart.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
-  const discount = Math.round(subtotal * (appliedDiscountPercent / 100));
-  const freeShipping = subtotal === 0 || subtotal >= CONFIG.FREE_SHIPPING_MIN;
-  const shipping = freeShipping ? 0 : CONFIG.SHIPPING_FEE;
-  const total = Math.max(0, subtotal - discount + shipping);
-  return { itemCount, subtotal, discount, shipping, freeShipping, total };
-}
-
-
 /* ---------- 5. KATALOG ---------- */
 function renderCategoryFilters() {
   $('categoryFilterContainer').innerHTML = categories.map(cat => `
@@ -328,7 +329,7 @@ function openCustomizeModal(productId) {
   $('modalNoteInput').value = '';$('bundleFlavorInput').value = '';
 
   // Atur kemanisan default
-  selectedSugar = product.allowCustomSugar ? 'Plain (0% - Original Murni)' : 'Standar Resep';
+  selectedSugar = product.allowCustomSugar ? 'No Sugar (0%)' : 'Standar Resep';
   setOption('sugar', selectedSugar);
   setOption('temp', DEFAULT_TEMP);
 
@@ -389,27 +390,6 @@ function confirmAddToCartFromModal() {
   updateCartUI();
   showToast(`"${activeProduct.name}" berhasil ditambahkan! ✨`);
 }
-  // reset isian
-  $('modalNoteInput').value = '';
-  $('bundleFlavorInput').value = '';
- 
-  setOption('sugar', DEFAULT_SUGAR);
-  setOption('temp', DEFAULT_TEMP);
-
-  // bundle punya kolom tambahan untuk memilih 3 rasa
-  $('bundleFlavorBox').classList.toggle('hidden', product.category !== 'bundle');
-
-  // isi header modal
-  $('modalProductName').textContent = product.name;
-  $('modalProductPrice').textContent = rupiah(product.price);
-  const bottle = $('modalBottleIcon');
-  bottle.style.backgroundColor = product.bgColor;
-  bottle.style.color = product.textColor;
-
-  updateModalCalculatedTotal();
-  $('customizeModal').classList.remove('hidden');
-
-
 function closeCustomizeModal() {
   $('customizeModal').classList.add('hidden');
   activeProduct = null;
@@ -440,60 +420,6 @@ function updateModalCalculatedTotal() {
   const toppingTotal = selectedToppings.reduce((sum, t) => sum + t.price, 0);
   $('modalCalculatedTotal').textContent = rupiah(activeProduct.price + toppingTotal);
 }
-
-function confirmAddToCartFromModal() {
-  if (!activeProduct) return;
-
-  let note = $('modalNoteInput').value.trim();
-
-  // Bundle wajib menyebutkan rasa pilihannya
-  if (activeProduct.category === 'bundle') {
-    const flavors = $('bundleFlavorInput').value.trim();
-    if (!flavors) {
-      showToast('Tulis dulu 3 rasa pilihanmu ya', 'error');
-      $('bundleFlavorInput').focus();
-      return;
-    }
-    note = `Rasa: ${flavors}` + (note ? ` | ${note}` : '');
-  }
-
-  const toppingTotal = selectedToppings.reduce((sum, t) => sum + t.price, 0);
-  const unitPrice = activeProduct.price + toppingTotal;
-
-  // Item dengan pilihan yang persis sama digabung (quantity +1), bukan baris baru
-  const key = [
-    activeProduct.id,
-    selectedSugar,
-    selectedTemp,
-    selectedToppings.map(t => t.name).sort().join('+'),
-    note
-  ].join('|');
-
-  const existing = cart.find(i => i.key === key);
-  if (existing) {
-    existing.quantity += 1;
-  } else {
-    cart.push({
-      cartId: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-      key,
-      productId: activeProduct.id,
-      name: activeProduct.name,
-      unitPrice,
-      sugar: selectedSugar,
-      temp: selectedTemp,
-      toppings: [...selectedToppings],
-      note,
-      quantity: 1,
-      bgColor: activeProduct.bgColor
-    });
-  }
-
-  const addedName = activeProduct.name;
-  closeCustomizeModal();
-  updateCartUI();
-  showToast(`"${addedName}" masuk keranjang! ✨`);
-}
-
 
 /* ---------- 7. KERANJANG ---------- */
 function toggleCartModal(open) {

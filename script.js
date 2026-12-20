@@ -1,14 +1,14 @@
 /* =========================================================
    GELAS PAGI - script.js
    Isi file ini (urut dari atas):
-   1. CONFIG        -> pengaturan yang sering kamu ubah
+   1. CONFIG        -> pengaturan toko & endpoint Google Sheets
    2. DATA          -> daftar produk & kategori
    3. STATE         -> data yang berubah (keranjang, filter, dll)
-   4. HELPER        -> fungsi bantu (format rupiah, escape HTML, dll)
+   4. HELPER        -> fungsi bantu (format rupiah, escape HTML, ID pesanan)
    5. KATALOG       -> filter, pencarian, kartu produk
-   6. MODAL KUSTOM  -> pilih gula, suhu, topping
-   7. KERANJANG     -> tambah/hapus item, voucher, total
-   8. CHECKOUT      -> form, QRIS, kirim ke WhatsApp
+   6. MODAL KUSTOM  -> pilih gula & suhu
+   7. KERANJANG     -> tambah/hapus item, voucher, diskon grosir, total
+   8. CHECKOUT      -> Google Sheets POST, QRIS statis, kirim ke WhatsApp
    9. FAQ & TOAST
    ========================================================= */
 
@@ -16,6 +16,8 @@
 /* ---------- 1. CONFIG ---------- */
 const CONFIG = {
   WA_NUMBER: '62881080014640',
+  SHEETS_API_URL: 'https://script.google.com/macros/s/AKfycbz45jy-RL2fyfTbFftt4QO759n83nyyd30wYBrqLxwxRbBCODxJrUDyfQlTWWNJZ7gsyA/exec',
+
   VOUCHER_CODE: 'PAGICERIA',
   VOUCHER_PERCENT: 15,
 
@@ -27,9 +29,8 @@ const CONFIG = {
   BULK_MIN_QTY: 8,
   BULK_DISCOUNT_PERCENT: 10,
 
-  QRIS_IMAGE_URL: '',
-  STORAGE_KEY: 'gelaspagi_cart_v1',
-  ORDERS_STORAGE_KEY: 'gelaspagi_orders_v1'
+  QRIS_IMAGE_URL: 'images/qris.png',
+  STORAGE_KEY: 'gelaspagi_cart_v1'
 };
 
 
@@ -45,12 +46,13 @@ const categories = [
   { id: 'bundle', label: 'Bundle' }
 ];
 
+
 /* ---------- 2. DATA PRODUK ---------- */
 const products = [
   {
     id: 'gp-orig',
     name: 'Original Fresh Milk',
-    price: 8000, // FIX: Rp 8.000
+    price: 8000,
     category: 'best',
     volume: '250 ml',
     badge: 'Best Seller ⭐',
@@ -65,7 +67,7 @@ const products = [
   {
     id: 'gp-melon',
     name: 'Sweet Melon Splash',
-    price: 9000, // FIX: Rp 9.000
+    price: 9000,
     category: 'fruit',
     volume: '250 ml',
     badge: 'Segar Viral 🍈',
@@ -80,7 +82,7 @@ const products = [
   {
     id: 'gp-oreo',
     name: 'Choco Oreo Bliss',
-    price: 9000, // FIX: Rp 9.000
+    price: 9000,
     category: 'choco',
     volume: '250 ml',
     badge: 'Favorit Semua 🍪',
@@ -89,12 +91,13 @@ const products = [
     borderCol: '#898D91',
     textColor: '#2E3236',
     accentIcon: 'fa-cookie-bite',
+    allowCustomSugar: false,
     description: 'Cokelat berpadu susu gurih dengan remahan biskuit oreo.'
   },
   {
     id: 'gp-choco',
     name: 'Silky Chocolate',
-    price: 9000, // FIX: Rp 9.000
+    price: 9000,
     category: 'choco',
     volume: '250 ml',
     badge: 'Rich Cocoa 🍫',
@@ -103,12 +106,13 @@ const products = [
     borderCol: '#BE8C81',
     textColor: '#572C24',
     accentIcon: 'fa-heart',
+    allowCustomSugar: false,
     description: 'Cokelat pilihan berpadu susu segar, manis pas dan lembut.'
   },
   {
     id: 'gp-vanilla',
     name: 'Creamy Vanilla',
-    price: 9000, // FIX: Rp 9.000
+    price: 9000,
     category: 'best',
     volume: '250 ml',
     badge: 'Sweet Comfort 🌼',
@@ -117,12 +121,14 @@ const products = [
     borderCol: '#EAD7BF',
     textColor: '#6B583E',
     accentIcon: 'fa-seedling',
+    allowCustomSugar: false,
     description: 'Aroma vanilla yang harum lembut dan menenangkan.'
   },
   {
     id: 'gp-bundle',
     name: 'Bundle Sarapan Ceria (4 Botol)',
-    price: 55000, // Dibiarkan sesuai instruksi
+    // HARGA BUNDLE (4 Botol): sesuaikan dengan harga promo resmi toko (harga normal 4 botol rasa = Rp 36.000)
+    price: 34000,
     category: 'bundle',
     volume: '4 x 250 ml',
     badge: 'Paling Hemat 🎉',
@@ -131,32 +137,12 @@ const products = [
     borderCol: '#BFD4B7',
     textColor: '#3A5432',
     accentIcon: 'fa-boxes-packing',
-    description: 'Paket botol susu favoritmu dengan kemasan pendingin praktis.'
+    allowCustomSugar: false,
+    description: 'Paket hemat 4 botol susu bebas pilih rasa favoritmu dengan pengemasan dingin praktis.'
   }
 ];
 
-/* ---------- KALKULASI TOTAL (DISKON 10% >= 8 BOTOL & FREE ONGKIR 100%) ---------- */
-function getTotals() {
-  const itemCount = cart.reduce((sum, i) => sum + i.quantity, 0);
-  const subtotal = cart.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
 
-  // Cek diskon kupon manual vs diskon otomatis 8 botol ke atas (10%)
-  let autoDiscountPercent = 0;
-  if (itemCount >= CONFIG.BULK_MIN_QTY) {
-    autoDiscountPercent = CONFIG.BULK_DISCOUNT_PERCENT; // 10%
-  }
-  
-  // Ambil diskon tertinggi antara kupon PAGICERIA atau Promo Grosir 8 Botol
-  const activeDiscountRate = Math.max(appliedDiscountPercent, autoDiscountPercent);
-  const discount = Math.round(subtotal * (activeDiscountRate / 100));
-
-  // 100% Bebas Ongkir
-  const shipping = 0;
-  const freeShipping = true;
-  const total = Math.max(0, subtotal - discount + shipping);
-
-  return { itemCount, subtotal, discount, shipping, freeShipping, total, activeDiscountRate, isBulk: itemCount >= CONFIG.BULK_MIN_QTY };
-}
 /* ---------- 3. STATE ---------- */
 let currentCategory = 'all';
 let searchQuery = '';
@@ -170,18 +156,32 @@ let selectedSugar = DEFAULT_SUGAR;
 let selectedTemp = DEFAULT_TEMP;
 let selectedToppings = [];
 
-// Data pesanan yang menunggu konfirmasi QRIS
+// Data pesanan aktif yang sedang diproses (misal saat menampilkan modal QRIS)
 let pendingOrder = null;
 
 
 /* ---------- 4. HELPER ---------- */
 function rupiah(n) {
-  return 'Rp ' + n.toLocaleString('id-ID');
+  return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 }
 
-// Mencegah teks dari pengguna (mis. catatan) dijalankan sebagai HTML
+// Format ID Pesanan: GP-YYYYMMDD-XXXX (4 karakter alfanumerik acak)
+function generateOrderId() {
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const dd = String(now.getDate()).padStart(2, '0');
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let rand = '';
+  for (let i = 0; i < 4; i++) {
+    rand += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return `GP-${yyyy}${mm}${dd}-${rand}`;
+}
+
+// Mencegah teks dari pengguna dijalankan sebagai HTML (anti-XSS)
 function escapeHTML(str) {
-  return String(str)
+  return String(str ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -191,6 +191,42 @@ function escapeHTML(str) {
 
 function $(id) {
   return document.getElementById(id);
+}
+
+/* ---------- KALKULASI TOTAL (KUPON 15% vs GROSIR >= 8 BOTOL 10% & FREE ONGKIR 100%) ---------- */
+function getTotals() {
+  const itemCount = cart.reduce((sum, i) => sum + i.quantity, 0);
+  const subtotal = cart.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+
+  const isBulk = itemCount >= CONFIG.BULK_MIN_QTY;
+  const autoDiscountPercent = isBulk ? CONFIG.BULK_DISCOUNT_PERCENT : 0;
+
+  // Ambil diskon tertinggi antara kupon manual atau promo grosir otomatis
+  const activeDiscountRate = Math.max(appliedDiscountPercent, autoDiscountPercent);
+  const discount = Math.round(subtotal * (activeDiscountRate / 100));
+
+  let discountSource = null;
+  if (activeDiscountRate > 0) {
+    discountSource = (appliedDiscountPercent >= autoDiscountPercent && appliedDiscountPercent > 0)
+      ? 'voucher'
+      : 'bulk';
+  }
+
+  const freeShipping = CONFIG.FREE_SHIPPING_MIN === 0 || subtotal >= CONFIG.FREE_SHIPPING_MIN;
+  const shipping = freeShipping ? 0 : CONFIG.SHIPPING_FEE;
+  const total = Math.max(0, subtotal - discount + shipping);
+
+  return {
+    itemCount,
+    subtotal,
+    discount,
+    shipping,
+    freeShipping,
+    total,
+    activeDiscountRate,
+    discountSource,
+    isBulk
+  };
 }
 
 // Simpan keranjang di browser agar tidak hilang saat refresh
@@ -205,10 +241,16 @@ function loadCart() {
     const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
     if (!raw) return;
     const data = JSON.parse(raw);
-    if (Array.isArray(data.cart)) cart = data.cart;
+    if (Array.isArray(data.cart)) {
+      cart = data.cart.map(item => ({
+        ...item,
+        toppings: [] // Pastikan state topping lama dibersihkan agar konsisten dengan harga
+      }));
+    }
     if (typeof data.discount === 'number') appliedDiscountPercent = data.discount;
   } catch (e) { /* data rusak -> mulai dari kosong */ }
 }
+
 
 /* ---------- 5. KATALOG ---------- */
 function renderCategoryFilters() {
@@ -326,17 +368,23 @@ function openCustomizeModal(productId) {
   if (!product) return;
 
   activeProduct = product;
-  $('modalNoteInput').value = '';$('bundleFlavorInput').value = '';
+  selectedToppings = []; // Reset state topping saat modal dibuka
+  $('modalNoteInput').value = '';
+  $('bundleFlavorInput').value = '';
 
   // Atur kemanisan default
   selectedSugar = product.allowCustomSugar ? 'No Sugar (0%)' : 'Standar Resep';
   setOption('sugar', selectedSugar);
   setOption('temp', DEFAULT_TEMP);
 
-  // Jika produk adalah Original, tampilkan pilihan kemanisan; jika bukan, sembunyikan atau set standar
+  // Tampilkan pilihan kemanisan hanya untuk produk yang mengizinkan (Original Fresh Milk)
   const sugarContainer = $('sugarOptionContainer');
   if (sugarContainer) {
     sugarContainer.classList.toggle('hidden', !product.allowCustomSugar);
+  }
+  const tempTitle = $('tempOptionTitle');
+  if (tempTitle) {
+    tempTitle.textContent = product.allowCustomSugar ? '2. Kondisi Suhu Susu:' : '1. Kondisi Suhu Susu:';
   }
 
   $('bundleFlavorBox').classList.toggle('hidden', product.category !== 'bundle');
@@ -347,7 +395,8 @@ function openCustomizeModal(productId) {
   bottle.style.backgroundColor = product.bgColor;
   bottle.style.color = product.textColor;
 
-  $('modalCalculatedTotal').textContent = rupiah(product.price);$('customizeModal').classList.remove('hidden');
+  $('modalCalculatedTotal').textContent = rupiah(product.price);
+  $('customizeModal').classList.remove('hidden');
 }
 
 function confirmAddToCartFromModal() {
@@ -357,11 +406,11 @@ function confirmAddToCartFromModal() {
   if (activeProduct.category === 'bundle') {
     const flavors = $('bundleFlavorInput').value.trim();
     if (!flavors) {
-      showToast('Tuliskan varian rasa pilihanmu', 'error');
+      showToast('Tuliskan 4 varian rasa pilihanmu', 'error');
       $('bundleFlavorInput').focus();
       return;
     }
-    note = `Rasa: ${flavors}` + (note ? ` | ${note}` : '');
+    note = `4 Rasa: ${flavors}` + (note ? ` | ${note}` : '');
   }
 
   const unitPrice = activeProduct.price;
@@ -379,20 +428,23 @@ function confirmAddToCartFromModal() {
       unitPrice,
       sugar: selectedSugar,
       temp: selectedTemp,
-      toppings: [], // Topping dihapus
+      toppings: [],
       note,
       quantity: 1,
       bgColor: activeProduct.bgColor
     });
   }
 
+  const addedName = activeProduct.name;
   closeCustomizeModal();
   updateCartUI();
-  showToast(`"${activeProduct.name}" berhasil ditambahkan! ✨`);
+  showToast(`"${addedName}" berhasil ditambahkan! ✨`);
 }
+
 function closeCustomizeModal() {
   $('customizeModal').classList.add('hidden');
   activeProduct = null;
+  selectedToppings = [];
 }
 
 // type: 'sugar' atau 'temp'
@@ -405,21 +457,6 @@ function setOption(type, value) {
   });
 }
 
-function toggleTopping(checkbox) {
-  const price = parseInt(checkbox.dataset.price, 10) || 0;
-  if (checkbox.checked) {
-    selectedToppings.push({ name: checkbox.value, price });
-  } else {
-    selectedToppings = selectedToppings.filter(t => t.name !== checkbox.value);
-  }
-  updateModalCalculatedTotal();
-}
-
-function updateModalCalculatedTotal() {
-  if (!activeProduct) return;
-  const toppingTotal = selectedToppings.reduce((sum, t) => sum + t.price, 0);
-  $('modalCalculatedTotal').textContent = rupiah(activeProduct.price + toppingTotal);
-}
 
 /* ---------- 7. KERANJANG ---------- */
 function toggleCartModal(open) {
@@ -428,7 +465,6 @@ function toggleCartModal(open) {
 
   if (open) {
     backdrop.classList.remove('hidden');
-    // jeda singkat agar animasi geser berjalan
     setTimeout(() => drawer.classList.remove('translate-x-full'), 10);
   } else {
     drawer.classList.add('translate-x-full');
@@ -459,13 +495,44 @@ function updateCartUI() {
   const emptyView = $('emptyCartView');
   const footer = $('cartFooterSection');
   const promoBadge = $('appliedPromoBadge');
+  const promoText = $('appliedPromoText');
+  const bulkBadge = $('bulkPromoBadge');
+  const bulkText = $('bulkPromoText');
+  const discountLabel = $('cartDiscountLabel');
   const t = getTotals();
 
   $('cartCountBadge').textContent = t.itemCount;
 
-  // badge promo mengikuti state diskon
-  promoBadge.classList.toggle('hidden', appliedDiscountPercent === 0);
-  promoBadge.classList.toggle('flex', appliedDiscountPercent > 0);
+  // Badge kupon promo manual
+  const hasVoucher = appliedDiscountPercent > 0;
+  promoBadge.classList.toggle('hidden', !hasVoucher);
+  promoBadge.classList.toggle('flex', hasVoucher);
+  if (hasVoucher && promoText) {
+    promoText.textContent = `🎉 Kupon ${CONFIG.VOUCHER_CODE} (${appliedDiscountPercent}%) Terpasang!`;
+  }
+
+  // Info diskon grosir otomatis (>= 8 botol) di UI keranjang
+  if (bulkBadge) {
+    const showBulkBadge = t.isBulk;
+    bulkBadge.classList.toggle('hidden', !showBulkBadge);
+    bulkBadge.classList.toggle('flex', showBulkBadge);
+    if (showBulkBadge && bulkText) {
+      bulkText.textContent = hasVoucher && appliedDiscountPercent >= CONFIG.BULK_DISCOUNT_PERCENT
+        ? `📦 Syarat grosir ≥ ${CONFIG.BULK_MIN_QTY} item terpenuhi (Kupon ${appliedDiscountPercent}% lebih besar dipakai)`
+        : `🎊 Diskon Grosir ${CONFIG.BULK_DISCOUNT_PERCENT}% Otomatis Aktif (≥ ${CONFIG.BULK_MIN_QTY} item)!`;
+    }
+  }
+
+  // Label rincian potongan diskon
+  if (discountLabel) {
+    if (t.discountSource === 'voucher') {
+      discountLabel.textContent = `Potongan Diskon (${t.activeDiscountRate}% Kupon):`;
+    } else if (t.discountSource === 'bulk') {
+      discountLabel.textContent = `Potongan Diskon (${t.activeDiscountRate}% Grosir):`;
+    } else {
+      discountLabel.textContent = 'Potongan Diskon:';
+    }
+  }
 
   const isEmpty = cart.length === 0;
   list.classList.toggle('hidden', isEmpty);
@@ -478,44 +545,37 @@ function updateCartUI() {
 
   if (isEmpty) return;
 
-  list.innerHTML = cart.map(item => {
-    const toppingText = item.toppings.length > 0
-      ? '+ ' + item.toppings.map(tp => escapeHTML(tp.name)).join(', ')
-      : 'Tanpa Topping';
+  list.innerHTML = cart.map(item => `
+    <div class="py-3 flex items-start gap-3">
+      <div class="w-12 h-14 rounded-xl flex-shrink-0 bottle-sheen flex items-center justify-center shadow-sm" style="background-color: ${item.bgColor};">
+        <span class="text-xs">🥛</span>
+      </div>
 
-    return `
-      <div class="py-3 flex items-start gap-3">
-        <div class="w-12 h-14 rounded-xl flex-shrink-0 bottle-sheen flex items-center justify-center shadow-sm" style="background-color: ${item.bgColor};">
-          <span class="text-xs">🥛</span>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-start justify-between">
+          <h4 class="text-xs font-bold text-gray-800 truncate">${escapeHTML(item.name)}</h4>
+          <button onclick="removeCartItem('${item.cartId}')" aria-label="Hapus item" class="text-gray-400 hover:text-red-500 text-xs ml-2">
+            <i class="fa-regular fa-trash-can"></i>
+          </button>
         </div>
 
-        <div class="flex-1 min-w-0">
-          <div class="flex items-start justify-between">
-            <h4 class="text-xs font-bold text-gray-800 truncate">${escapeHTML(item.name)}</h4>
-            <button onclick="removeCartItem('${item.cartId}')" aria-label="Hapus item" class="text-gray-400 hover:text-red-500 text-xs ml-2">
-              <i class="fa-regular fa-trash-can"></i>
-            </button>
-          </div>
+        <p class="text-[11px] text-gray-500 mt-0.5">${escapeHTML(item.sugar)} • ${escapeHTML(item.temp)}</p>
+        ${item.note ? `<p class="text-[10px] text-amber-700 italic mt-0.5">"${escapeHTML(item.note)}"</p>` : ''}
 
-          <p class="text-[11px] text-gray-500 mt-0.5">${escapeHTML(item.sugar)} • ${escapeHTML(item.temp)}</p>
-          <p class="text-[10px] text-brand-sageDark font-medium truncate">${toppingText}</p>
-          ${item.note ? `<p class="text-[10px] text-amber-700 italic">"${escapeHTML(item.note)}"</p>` : ''}
-
-          <div class="flex items-center justify-between mt-2">
-            <span class="font-cute font-bold text-sm text-gray-800">${rupiah(item.unitPrice * item.quantity)}</span>
-            <div class="flex items-center gap-2 border border-gray-200 rounded-full px-2 py-0.5 bg-gray-50">
-              <button onclick="changeItemQuantity('${item.cartId}', -1)" aria-label="Kurangi" class="w-5 h-5 flex items-center justify-center text-gray-600 hover:text-black font-bold text-xs">-</button>
-              <span class="text-xs font-semibold px-1">${item.quantity}</span>
-              <button onclick="changeItemQuantity('${item.cartId}', 1)" aria-label="Tambah" class="w-5 h-5 flex items-center justify-center text-gray-600 hover:text-black font-bold text-xs">+</button>
-            </div>
+        <div class="flex items-center justify-between mt-2">
+          <span class="font-cute font-bold text-sm text-gray-800">${rupiah(item.unitPrice * item.quantity)}</span>
+          <div class="flex items-center gap-2 border border-gray-200 rounded-full px-2 py-0.5 bg-gray-50">
+            <button onclick="changeItemQuantity('${item.cartId}', -1)" aria-label="Kurangi" class="w-5 h-5 flex items-center justify-center text-gray-600 hover:text-black font-bold text-xs">-</button>
+            <span class="text-xs font-semibold px-1">${item.quantity}</span>
+            <button onclick="changeItemQuantity('${item.cartId}', 1)" aria-label="Tambah" class="w-5 h-5 flex items-center justify-center text-gray-600 hover:text-black font-bold text-xs">+</button>
           </div>
         </div>
       </div>
-    `;
-  }).join('');
+    </div>
+  `).join('');
 
   $('cartSubtotal').textContent = rupiah(t.subtotal);
-  $('cartDiscount').textContent = '-' + rupiah(t.discount);
+  $('cartDiscount').textContent = t.discount > 0 ? '-' + rupiah(t.discount) : '-Rp 0';
   $('cartShipping').textContent = t.freeShipping ? 'GRATIS' : rupiah(t.shipping);
   $('cartGrandTotal').textContent = rupiah(t.total);
 }
@@ -525,9 +585,9 @@ function updateFreeShippingBar(subtotal) {
   const text = $('shippingFreeText');
   const percentText = $('shippingFreePercent');
 
-  if (subtotal >= CONFIG.FREE_SHIPPING_MIN) {
+  if (CONFIG.FREE_SHIPPING_MIN === 0 || subtotal >= CONFIG.FREE_SHIPPING_MIN) {
     bar.style.width = '100%';
-    text.innerHTML = '🎉 Selamat! Kamu dapat <strong>Gratis Ongkir</strong>!';
+    text.innerHTML = '🎉 Selamat! Kamu dapat <strong>Gratis Ongkir 100%</strong>!';
     percentText.textContent = '100%';
   } else {
     const remaining = CONFIG.FREE_SHIPPING_MIN - subtotal;
@@ -571,7 +631,7 @@ function removeVoucher() {
 }
 
 
-/* ---------- 8. CHECKOUT ---------- */
+/* ---------- 8. CHECKOUT, GOOGLE SHEETS & QRIS STATIS ---------- */
 function openCheckoutModal() {
   if (cart.length === 0) {
     showToast('Keranjangmu masih kosong', 'error');
@@ -580,7 +640,7 @@ function openCheckoutModal() {
   toggleCartModal(false);
 
   const t = getTotals();
-  $('checkoutItemCount').textContent = `${t.itemCount} Botol Susu`;
+  $('checkoutItemCount').textContent = `${t.itemCount} Item`;
   $('checkoutFinalAmount').textContent = rupiah(t.total);
   $('checkoutModal').classList.remove('hidden');
 }
@@ -589,103 +649,301 @@ function closeCheckoutModal() {
   $('checkoutModal').classList.add('hidden');
 }
 
-function handleOrderSubmission(event) {
-  event.preventDefault();
-
-  pendingOrder = {
-    name: $('custName').value.trim(),
-    phone: $('custPhone').value.trim(),
-    address: $('custAddress').value.trim(),
-    payment: document.querySelector('input[name="paymentMethod"]:checked').value
-  };
-
-  if (pendingOrder.payment === 'QRIS') {
-    showQrisModal();
-    return;
-  }
-// Simpan riwayat pesanan ke database lokal untuk dibaca di Admin Panel
-function saveOrderToAdminHistory(order, items, totals) {
-  try {
-    const raw = localStorage.getItem(CONFIG.ORDERS_STORAGE_KEY) || '[]';
-    const list = JSON.parse(raw);
-    list.unshift({
-      id: 'GP-' + Date.now().toString().slice(-6),
-      timestamp: new Date().toISOString(),
-      order,
-      items,
-      totals
-    });
-    localStorage.setItem(CONFIG.ORDERS_STORAGE_KEY, JSON.stringify(list));
-  } catch (e) {
-    console.error(e);
-  }
-}
-  sendOrderToWhatsApp(pendingOrder);
-}
-
-function showQrisModal() {
-  const hasRealQris = CONFIG.QRIS_IMAGE_URL !== '';
-  $('qrisImage').src = hasRealQris
-    ? CONFIG.QRIS_IMAGE_URL
-    : 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=GELASPAGI-DEMO-QR';
-  $('qrisMockNote').classList.toggle('hidden', hasRealQris);
-  $('qrisTotalAmount').textContent = rupiah(getTotals().total);
-
-  closeCheckoutModal();
-  $('qrisModal').classList.remove('hidden');
-}
-
-function closeQrisModal() {
-  $('qrisModal').classList.add('hidden');
-}
-
-function proceedAfterQris() {
-  if (!pendingOrder) return;
-  const order = { ...pendingOrder, payment: 'QRIS (pelanggan menyatakan sudah bayar, mohon dicek)' };
-  closeQrisModal();
-  sendOrderToWhatsApp(order);
-}
-
-function sendOrderToWhatsApp(order) {
-  const t = getTotals();
-
-  const itemLines = cart.map((item, index) => {
-    const toppings = item.toppings.length > 0
-      ? ` + ${item.toppings.map(tp => tp.name).join(', ')}`
-      : '';
+// Bangun pesan WhatsApp lengkap dengan ID Pesanan, keterangan sumber diskon, dan pengingat bukti QRIS
+function buildWhatsAppMessage(order, cartItems, t) {
+  const itemLines = cartItems.map((item, index) => {
     const noteLine = item.note ? `\n   Catatan: ${item.note}` : '';
-    return `${index + 1}. *${item.name}* x${item.quantity} (${item.sugar}, ${item.temp}${toppings})${noteLine}\n   Subtotal: ${rupiah(item.unitPrice * item.quantity)}`;
+    return `${index + 1}. *${item.name}* x${item.quantity} (${item.sugar}, ${item.temp})${noteLine}\n   Subtotal: ${rupiah(item.unitPrice * item.quantity)}`;
   }).join('\n');
 
-  const message =
+  let discountText = '-';
+  if (t.discount > 0) {
+    const sourceDesc = t.discountSource === 'voucher'
+      ? `Kupon ${CONFIG.VOUCHER_CODE}`
+      : `Promo Grosir >= ${CONFIG.BULK_MIN_QTY} Botol`;
+    discountText = `-${rupiah(t.discount)} (${t.activeDiscountRate}% - ${sourceDesc})`;
+  }
+
+  const qrisReminder = order.isQris
+    ? '\n\n📎 *CATATAN PEMBAYARAN QRIS:*\nMohon lampirkan *screenshot bukti transfer QRIS* di chat ini ya kak agar pesanan segera kami proses.'
+    : '';
+
+  return (
 `Halo Admin *Gelas Pagi*! ☀️🥛
 Saya mau konfirmasi pesanan:
+
+🆔 *ID PESANAN: ${order.id}*
 
 📋 *DETAIL PESANAN:*
 ${itemLines}
 -------------------------
 Subtotal: ${rupiah(t.subtotal)}
-Diskon: ${t.discount > 0 ? '-' + rupiah(t.discount) + ` (${appliedDiscountPercent}%)` : '-'}
-Ongkir: ${t.freeShipping ? 'GRATIS' : rupiah(t.shipping)}
+Diskon: ${discountText}
+Ongkir: ${t.freeShipping ? 'GRATIS (100%)' : rupiah(t.shipping)}
 *TOTAL: ${rupiah(t.total)}*
 
 📍 *DATA PENERIMA:*
 - Nama: ${order.name}
 - No. WhatsApp: ${order.phone}
 - Alamat: ${order.address}
-- Pembayaran: ${order.payment}
+- Pembayaran: ${order.paymentLabel || order.payment}${qrisReminder}
 
-Mohon diproses ya kak. Terima kasih! ✨`;
+Mohon diproses ya kak. Terima kasih! ✨`
+  );
+}
 
-  const url = `https://wa.me/${CONFIG.WA_NUMBER}?text=${encodeURIComponent(message)}`;
+function buildWhatsAppUrl(order, cartItems, totals) {
+  const msg = buildWhatsAppMessage(order, cartItems, totals);
+  return `https://wa.me/${CONFIG.WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+}
 
-  window.open(url, '_blank');
+// Kirim data pesanan ke Google Apps Script Web App (bebas CORS preflight dengan text/plain)
+function sendOrderToSheets(order, cartItems, t) {
+  if (!CONFIG.SHEETS_API_URL) return Promise.resolve(false);
+
+  const itemsFormatted = cartItems.map(item => {
+    const notePart = item.note ? ` [${item.note}]` : '';
+    return `${item.name} x${item.quantity} (${item.sugar}, ${item.temp})${notePart}`;
+  }).join('; ');
+
+  const cleanItems = cartItems.map(item => ({
+    productId: item.productId,
+    name: item.name,
+    quantity: item.quantity,
+    unitPrice: item.unitPrice,
+    subtotal: item.unitPrice * item.quantity,
+    sugar: item.sugar,
+    temp: item.temp,
+    note: item.note || ''
+  }));
+
+  const discountLabel = t.discount > 0
+    ? `${t.activeDiscountRate}% (${t.discountSource === 'voucher' ? 'Kupon ' + CONFIG.VOUCHER_CODE : 'Promo Grosir >= ' + CONFIG.BULK_MIN_QTY + ' Botol'})`
+    : '-';
+
+  const payload = {
+    action: 'createOrder',
+    id: order.id,
+    orderId: order.id,
+    timestamp: order.timestamp,
+    date: new Date(order.timestamp).toLocaleString('id-ID'),
+    name: order.name,
+    phone: order.phone,
+    address: order.address,
+    payment: order.payment,
+    paymentMethod: order.payment,
+    status: order.status || 'Menunggu Konfirmasi',
+    qty: t.itemCount,
+    itemCount: t.itemCount,
+    totalBottles: t.itemCount,
+    items: cleanItems,
+    itemsText: itemsFormatted,
+    itemsSummary: itemsFormatted,
+    subtotal: t.subtotal,
+    discount: t.discount,
+    discountRate: t.activeDiscountRate,
+    discountInfo: discountLabel,
+    shipping: t.shipping,
+    total: t.total,
+    order: {
+      id: order.id,
+      name: order.name,
+      phone: order.phone,
+      address: order.address,
+      payment: order.payment
+    },
+    totals: t
+  };
+
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(), 8000) : null;
+
+  return fetch(CONFIG.SHEETS_API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload),
+    keepalive: true,
+    signal: controller ? controller.signal : undefined
+  })
+    .then(() => true)
+    .catch(err => {
+      console.warn('Gagal mengirim pesanan ke Google Sheets (tetap lanjut ke WhatsApp):', err);
+      return false;
+    })
+    .finally(() => {
+      if (timeoutId) clearTimeout(timeoutId);
+    });
+}
+
+// Bersihkan state keranjang, diskon, dan voucher setelah pesanan selesai dikirim
+function resetOrderStateAfterCheckout() {
   cart = [];
+  appliedDiscountPercent = 0;
+  if ($('voucherInput')) $('voucherInput').value = '';
   pendingOrder = null;
-  closeCheckoutModal();
-  $('orderForm').reset();
+  if ($('orderForm')) $('orderForm').reset();
   updateCartUI();
-  showToast('Pesanan dibuat! Membuka WhatsApp...');
+}
+
+function handleOrderSubmission(event) {
+  event.preventDefault();
+  if (cart.length === 0) {
+    showToast('Keranjangmu masih kosong', 'error');
+    return;
+  }
+
+  const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+  const isQris = paymentMethod === 'QRIS';
+  const t = getTotals();
+  const cartSnapshot = cart.map(item => ({ ...item }));
+
+  pendingOrder = {
+    id: generateOrderId(),
+    timestamp: new Date().toISOString(),
+    name: $('custName').value.trim(),
+    phone: $('custPhone').value.trim(),
+    address: $('custAddress').value.trim(),
+    payment: paymentMethod,
+    paymentLabel: isQris ? 'QRIS (Menunggu Lampiran Bukti Transfer)' : paymentMethod,
+    status: 'Menunggu Konfirmasi',
+    isQris,
+    nominal: t.total,
+    cartSnapshot,
+    totalsSnapshot: t,
+    sentToSheets: false
+  };
+
+  if (isQris) {
+    // Simpan ke Google Sheets dengan status awal "Menunggu Konfirmasi" sebelum menampilkan QRIS
+    pendingOrder.sentToSheets = true;
+    sendOrderToSheets(pendingOrder, cartSnapshot, t);
+    showQrisModal();
+    return;
+  }
+
+  // Non-QRIS: kirim ke Google Sheets (non-blocking agar tetap aman jika lambat/gagal) & buka WhatsApp
+  const waUrl = buildWhatsAppUrl(pendingOrder, cartSnapshot, t);
+  const orderId = pendingOrder.id;
+  pendingOrder.sentToSheets = true;
+  sendOrderToSheets(pendingOrder, cartSnapshot, t);
+
+  closeCheckoutModal();
+  window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+  // Tampilkan modal link fallback <a href="..."> langsung ke WhatsApp agar aman dari popup blocker HP
+  showWaFallbackModal(orderId, waUrl);
+  resetOrderStateAfterCheckout();
+  showToast('Pesanan tercatat! Membuka WhatsApp...');
+}
+
+function showQrisModal() {
+  if (!pendingOrder) return;
+
+  const hasRealQris = Boolean(CONFIG.QRIS_IMAGE_URL && CONFIG.QRIS_IMAGE_URL.trim() !== '');
+  const qrisSrc = hasRealQris
+    ? CONFIG.QRIS_IMAGE_URL
+    : 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=GELASPAGI-DEMO-QR';
+
+  const qrisImg = $('qrisImage');
+  qrisImg.src = qrisSrc;
+  qrisImg.onerror = () => {
+    // Fallback jika qris.png tidak ditemukan, coba Foto-QRIS.jpg
+    if (!qrisImg.dataset.fallbackTried) {
+      qrisImg.dataset.fallbackTried = 'true';
+      qrisImg.src = 'images/Foto-QRIS.jpg';
+    }
+  };
+
+  $('qrisMockNote').classList.toggle('hidden', hasRealQris);
+  $('qrisOrderId').textContent = pendingOrder.id;
+  $('qrisTotalAmount').textContent = rupiah(pendingOrder.nominal);
+
+  const downloadBtn = $('qrisDownloadBtn');
+  if (downloadBtn) {
+    downloadBtn.href = qrisSrc;
+    downloadBtn.setAttribute('download', `QRIS-Gelas-Pagi-${pendingOrder.id}.png`);
+  }
+
+  // Pasang URL WhatsApp langsung pada elemen <a href="..."> agar bebas blokir pop-up di HP
+  const waLink = $('qrisWaLink');
+  if (waLink) {
+    waLink.href = buildWhatsAppUrl(pendingOrder, pendingOrder.cartSnapshot, pendingOrder.totalsSnapshot);
+  }
+
+  closeCheckoutModal();
+  $('qrisModal').classList.remove('hidden');
+}
+
+function copyQrisNominal() {
+  const nominal = pendingOrder ? pendingOrder.nominal : getTotals().total;
+  const textToCopy = String(nominal);
+  const label = $('copyNominalText');
+
+  const onCopied = () => {
+    if (label) {
+      label.textContent = 'Tersalin! ✓';
+      setTimeout(() => { label.textContent = 'Salin Nominal'; }, 2000);
+    }
+    showToast(`Nominal ${nominal} berhasil disalin!`);
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(textToCopy)
+      .then(onCopied)
+      .catch(() => fallbackCopyText(textToCopy, onCopied));
+  } else {
+    fallbackCopyText(textToCopy, onCopied);
+  }
+}
+
+function fallbackCopyText(text, callback) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    if (callback) callback();
+  } catch (e) {
+    showToast('Salin manual nominal: ' + text, 'error');
+  }
+  document.body.removeChild(ta);
+}
+
+function closeQrisModal() {
+  $('qrisModal').classList.add('hidden');
+}
+
+// Dipanggil saat pelanggan mengeklik tombol <a id="qrisWaLink" href="https://wa.me/...">
+// Tidak memanggil preventDefault() sehingga navigasi link berjalan alami tanpa terblokir popup blocker
+function proceedAfterQris() {
+  if (!pendingOrder) return;
+
+  if (!pendingOrder.sentToSheets) {
+    pendingOrder.sentToSheets = true;
+    sendOrderToSheets(pendingOrder, pendingOrder.cartSnapshot, pendingOrder.totalsSnapshot);
+  }
+
+  setTimeout(() => {
+    closeQrisModal();
+    resetOrderStateAfterCheckout();
+    showToast('Membuka WhatsApp... Jangan lupa lampirkan bukti QRIS ya!');
+  }, 100);
+}
+
+function showWaFallbackModal(orderId, waUrl) {
+  const modal = $('waFallbackModal');
+  if (!modal) return;
+  $('waFallbackOrderId').textContent = orderId;
+  $('waFallbackLink').href = waUrl;
+  modal.classList.remove('hidden');
+}
+
+function closeWaFallbackModal() {
+  const modal = $('waFallbackModal');
+  if (modal) modal.classList.add('hidden');
 }
 
 
@@ -709,13 +967,16 @@ function showToast(message, type = 'success') {
 
   toast.classList.remove('hidden');
   clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => toast.classList.add('hidden'), 3000);
+  toastTimeout = setTimeout(() => toast.classList.add('hidden'), 3200);
 }
 
 
 /* ---------- START ---------- */
 window.addEventListener('DOMContentLoaded', () => {
   loadCart();
+  if (appliedDiscountPercent > 0 && $('voucherInput')) {
+    $('voucherInput').value = CONFIG.VOUCHER_CODE;
+  }
   renderCategoryFilters();
   renderProductCards();
   updateCartUI();
@@ -727,5 +988,6 @@ document.addEventListener('keydown', (e) => {
   closeCustomizeModal();
   closeCheckoutModal();
   closeQrisModal();
+  closeWaFallbackModal();
   toggleCartModal(false);
 });

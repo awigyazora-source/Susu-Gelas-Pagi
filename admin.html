@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Dashboard - Gelas Pagi</title>
+  <link rel="icon" type="image/png" href="images/favicon.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -30,17 +31,18 @@
           <i class="fa-solid fa-user-shield"></i>
         </div>
         <h1 class="font-cute text-2xl font-bold text-gray-800">Admin Portal Gelas Pagi</h1>
-        <p class="text-xs text-gray-500 mt-1">Silakan masukkan PIN / Kunci Keamanan Toko</p>
+        <p class="text-xs text-gray-500 mt-1">Verifikasi PIN Keamanan via Google Sheets Server</p>
       </div>
 
-      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+      <form id="loginForm" onsubmit="handleAdminLogin(event)" class="space-y-4">
         <div>
-          <label class="block text-xs font-bold text-gray-600 mb-1">Passcode / PIN Admin</label>
-          <input type="password" id="adminPin" required placeholder="Masukkan PIN Rahasia"
+          <label for="adminPin" class="block text-xs font-bold text-gray-600 mb-1">Passcode / PIN Admin</label>
+          <input type="password" id="adminPin" required placeholder="Masukkan PIN Admin" autocomplete="current-password"
             class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm focus:outline-none focus:border-brand-sage tracking-widest text-center font-mono">
         </div>
-        <button type="submit" class="w-full py-3.5 bg-brand-sageDark hover:bg-black text-white font-cute font-bold rounded-2xl transition shadow-lg">
-          Masuk Dashboard
+        <button type="submit" id="loginSubmitBtn"
+          class="w-full py-3.5 bg-brand-sageDark hover:bg-black disabled:opacity-60 text-white font-cute font-bold rounded-2xl transition shadow-lg flex items-center justify-center gap-2">
+          <span id="loginBtnText">Masuk Dashboard</span>
         </button>
         <p id="loginError" class="hidden text-xs text-center text-red-500 font-semibold"></p>
         <div class="text-center pt-2">
@@ -52,33 +54,42 @@
 
   <!-- ================= LAYAR DASHBOARD ================= -->
   <div id="dashboardScreen" class="hidden min-h-screen flex flex-col">
-    <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between sticky top-0 z-30">
+    <header class="bg-white border-b border-gray-200 px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-brand-sage flex items-center justify-center text-white font-bold">GP</div>
         <div>
-          <h2 class="font-cute text-xl font-bold text-gray-800">Panel Pemantauan Pesanan</h2>
-          <p class="text-[11px] text-gray-400">Gelas Pagi - Log Transaksi Realtime</p>
+          <h2 class="font-cute text-lg sm:text-xl font-bold text-gray-800">Panel Pemantauan Pesanan</h2>
+          <p class="text-[11px] text-gray-400">Gelas Pagi — Terhubung ke Google Sheets</p>
         </div>
       </div>
-      <div class="flex items-center gap-3">
-        <a href="Pembukuan_Penjualan_Gelas_Pagi.xlsx" download class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold flex items-center gap-2 shadow-sm">
-          <i class="fa-solid fa-file-excel"></i> Unduh File Pembukuan Excel
-        </a>
-        <button onclick="handleLogout()" class="px-3.5 py-2 bg-gray-100 hover:bg-red-50 text-gray-600 hover:text-red-600 rounded-xl text-xs font-semibold transition">
-          <i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button type="button" onclick="refreshOrders()" id="refreshBtn"
+          class="px-3.5 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+          <i id="refreshIcon" class="fa-solid fa-arrows-rotate"></i>
+          <span>Muat Ulang</span>
+        </button>
+        <button type="button" onclick="exportOrdersToCSV()"
+          class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold flex items-center gap-2 shadow-sm transition">
+          <i class="fa-solid fa-file-csv"></i>
+          <span>Ekspor CSV</span>
+        </button>
+        <button type="button" onclick="handleLogout()"
+          class="px-3.5 py-2 bg-gray-100 hover:bg-red-50 text-gray-600 hover:text-red-600 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>Keluar</span>
         </button>
       </div>
     </header>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto p-6 space-y-6">
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6">
       <!-- KPI Ringkasan -->
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
           <span class="text-xs font-semibold text-gray-400">Total Pesanan</span>
           <p id="kpiTotalOrders" class="font-cute text-2xl font-bold text-gray-800 mt-1">0</p>
         </div>
         <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-          <span class="text-xs font-semibold text-gray-400">Total Botol Terjual</span>
+          <span class="text-xs font-semibold text-gray-400">Total Item / Botol</span>
           <p id="kpiTotalBottles" class="font-cute text-2xl font-bold text-brand-sageDark mt-1">0 Botol</p>
         </div>
         <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
@@ -87,30 +98,31 @@
         </div>
         <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
           <span class="text-xs font-semibold text-gray-400">Varian Terlaris</span>
-          <p id="kpiTopVariant" class="font-cute text-lg font-bold text-emerald-700 mt-1">-</p>
+          <p id="kpiTopVariant" class="font-cute text-lg font-bold text-emerald-700 mt-1 truncate">-</p>
         </div>
       </div>
 
       <!-- Tabel Riwayat Pesanan -->
       <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-        <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-          <h3 class="font-cute text-lg font-bold text-gray-800">Daftar Formulir Pesanan Pelanggan</h3>
-          <span class="text-xs text-gray-400">Otomatis Diperbarui</span>
+        <div class="px-6 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-cute text-lg font-bold text-gray-800">Daftar Pesanan Pelanggan</h3>
+          <span id="lastSyncText" class="text-xs text-gray-400">Menunggu sinkronisasi...</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
             <thead class="bg-gray-50 text-gray-500 font-semibold border-b border-gray-100">
               <tr>
-                <th class="p-3.5">ID Order</th>
+                <th class="p-3.5">ID Order & Waktu</th>
                 <th class="p-3.5">Nama & Kontak</th>
                 <th class="p-3.5">Alamat Pengiriman</th>
                 <th class="p-3.5">Item Pesanan</th>
                 <th class="p-3.5">Metode Bayar</th>
                 <th class="p-3.5 text-right">Total Bayar</th>
+                <th class="p-3.5">Status Pesanan</th>
               </tr>
             </thead>
             <tbody id="ordersTableBody" class="divide-y divide-gray-100">
-              <!-- Baris Pesanan Ditampilkan Lewat JavaScript -->
+              <!-- Baris pesanan dirender via DOM API (textContent) agar aman dari XSS -->
             </tbody>
           </table>
         </div>
@@ -118,104 +130,484 @@
     </main>
   </div>
 
-  <script>
-    // Keamanan PIN Admin menggunakan SHA-256 (Default PIN: 123456 atau admin2026)
-    // Hash berikut adalah representasi SHA-256 dari "gelaspagi2026"
-    const ADMIN_HASH = "fa7e93dc450090875222efb3bfda5ba62ceab4c57c4f42f56b509bc02be556d4";
+  <!-- Toast Notifikasi Admin -->
+  <div id="adminToast" role="status" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-full bg-gray-900 text-white text-xs font-medium shadow-2xl flex items-center gap-2">
+    <span id="adminToastText"></span>
+  </div>
 
-    async function sha256(str) {
-      const buffer = new TextEncoder().encode(str);
-      const hashBuffer = await crypto.subtle.digest("SHA-256", buffer);
-      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+  <script>
+    const SHEETS_API_URL = 'https://script.google.com/macros/s/AKfycbz45jy-RL2fyfTbFftt4QO759n83nyyd30wYBrqLxwxRbBCODxJrUDyfQlTWWNJZ7gsyA/exec';
+    const ORDER_STATUSES = ['Menunggu Konfirmasi', 'Lunas', 'Dikirim', 'Selesai'];
+    const SESSION_PIN_KEY = 'gp_admin_pin_session';
+
+    let currentAdminPin = '';
+    let currentOrders = [];
+    let adminToastTimer = null;
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showAdminToast(msg, isError = false) {
+      const toast = document.getElementById('adminToast');
+      const text = document.getElementById('adminToastText');
+      text.textContent = msg;
+      toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full text-white text-xs font-medium shadow-2xl flex items-center gap-2 ${
+        isError ? 'bg-red-600' : 'bg-gray-900'
+      }`;
+      clearTimeout(adminToastTimer);
+      adminToastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    function parseAmount(val) {
+      if (typeof val === 'number') return Math.round(val);
+      if (typeof val !== 'string') return 0;
+      const trimmed = val.trim();
+      if (!trimmed) return 0;
+      if (/^-?\d+(\.\d+)?$/.test(trimmed)) return Math.round(Number(trimmed));
+      const withoutDecimal = trimmed.split(',')[0];
+      return parseInt(withoutDecimal.replace(/[^\d-]/g, ''), 10) || 0;
+    }
+
+    function formatDateDisplay(rawDate) {
+      if (!rawDate) return '';
+      const d = new Date(rawDate);
+      if (isNaN(d.getTime())) return String(rawDate);
+      return d.toLocaleString('id-ID', {
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    // Normalisasi struktur baris pesanan dari Google Sheets agar fleksibel terhadap nama kolom
+    function normalizeOrder(raw) {
+      const id = String(
+        raw.id ?? raw.orderId ?? raw.order_id ?? raw['ID Order'] ?? raw['ID Pesanan'] ?? raw['No Order'] ?? raw['ID'] ?? '-'
+      ).trim();
+
+      const timestamp = raw.timestamp ?? raw.date ?? raw.createdAt ?? raw.tanggal ?? raw['Tanggal'] ?? raw['Waktu'] ?? '';
+      const name = String(raw.name ?? raw.customerName ?? raw.nama ?? raw['Nama'] ?? raw['Nama Pelanggan'] ?? raw['Nama Penerima'] ?? raw.order?.name ?? '-');
+      const phone = String(raw.phone ?? raw.whatsapp ?? raw.telepon ?? raw.noHp ?? raw['No WhatsApp'] ?? raw['No. WhatsApp'] ?? raw['Telepon'] ?? raw['HP'] ?? raw.order?.phone ?? '-');
+      const address = String(raw.address ?? raw.alamat ?? raw['Alamat'] ?? raw['Alamat Pengiriman'] ?? raw.order?.address ?? '-');
+      const payment = String(raw.payment ?? raw.paymentMethod ?? raw.metodeBayar ?? raw['Metode Bayar'] ?? raw['Pembayaran'] ?? raw.order?.payment ?? '-');
+      const status = String(raw.status ?? raw['Status'] ?? 'Menunggu Konfirmasi').trim() || 'Menunggu Konfirmasi';
+
+      const total = parseAmount(raw.total ?? raw.grandTotal ?? raw.totalBayar ?? raw['Total Bayar'] ?? raw['Total'] ?? raw.totals?.total ?? 0);
+      const discount = parseAmount(raw.discount ?? raw.diskon ?? raw['Diskon'] ?? raw.totals?.discount ?? 0);
+
+      let rawItems = raw.items ?? raw.itemsJson ?? raw.itemsText ?? raw.itemsSummary ?? raw.rincian ?? raw['Item Pesanan'] ?? raw['Items'] ?? raw['Rincian Varian & Kemanisan'] ?? raw['Pesanan'] ?? '';
+      if (typeof rawItems === 'string' && rawItems.trim().startsWith('[')) {
+        try {
+          rawItems = JSON.parse(rawItems);
+        } catch (e) { /* biarkan sebagai string */ }
+      }
+
+      let itemsText = '';
+      let countedQty = 0;
+      const variants = [];
+
+      if (Array.isArray(rawItems)) {
+        const parts = [];
+        rawItems.forEach(it => {
+          if (typeof it === 'string') {
+            parts.push(it);
+            return;
+          }
+          const itemName = String(it.name || 'Produk');
+          const q = parseAmount(it.quantity ?? it.qty ?? 1) || 1;
+          countedQty += q;
+          variants.push({ name: itemName, qty: q });
+          const opts = [it.sugar, it.temp].filter(Boolean).join(', ');
+          const noteStr = it.note ? ` [${it.note}]` : '';
+          parts.push(`${itemName} x${q}${opts ? ' (' + opts + ')' : ''}${noteStr}`);
+        });
+        itemsText = parts.join('; ');
+      } else {
+        itemsText = String(rawItems || '-');
+        // Ekstrak nama varian & jumlah dari teks seperti "Original Fresh Milk x2 (...); Sweet Melon x1"
+        itemsText.split(/[;\n]+/).forEach(seg => {
+          const cleanSeg = seg.trim();
+          if (!cleanSeg) return;
+          const match = cleanSeg.match(/^(.+?)\s*(?:x(\d+)|\((\d+)x\))/i);
+          if (match) {
+            const vName = match[1].replace(/\([^)]*\)/g, '').trim();
+            const vQty = parseInt(match[2] || match[3], 10) || 1;
+            countedQty += vQty;
+            if (vName) variants.push({ name: vName, qty: vQty });
+          }
+        });
+      }
+
+      const explicitQty = parseAmount(raw.qty ?? raw.itemCount ?? raw.totalBottles ?? raw['Qty'] ?? raw['Qty (Botol)'] ?? raw['Jumlah Botol'] ?? raw.totals?.itemCount ?? 0);
+      const qty = explicitQty > 0 ? explicitQty : countedQty;
+
+      return { id, timestamp, name, phone, address, payment, status, total, discount, qty, itemsText, variants };
+    }
+
+    async function fetchOrdersWithPin(pin) {
+      const url = `${SHEETS_API_URL}?pin=${encodeURIComponent(pin)}`;
+      const response = await fetch(url, { method: 'GET', cache: 'no-store' });
+      if (!response.ok) {
+        throw new Error(`Server mengembalikan status HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      if (data && (data.ok === false || data.success === false || data.status === 'error' || data.error)) {
+        throw new Error(data.error || data.message || 'PIN Keamanan tidak valid!');
+      }
+
+      const rawList = Array.isArray(data)
+        ? data
+        : (data.orders || data.data || data.rows || []);
+
+      if (!Array.isArray(rawList)) {
+        throw new Error('Format data dari Google Sheets tidak dikenali.');
+      }
+
+      return rawList.map(normalizeOrder);
     }
 
     async function handleAdminLogin(e) {
       e.preventDefault();
-      const pin = document.getElementById("adminPin").value.trim();
-      const hash = await sha256(pin);
-      
-      // Default passcode sederhana untuk testing: "gelaspagi2026" atau "123456"
-      if (pin === "123456" || hash === ADMIN_HASH) {
-        sessionStorage.setItem("gp_admin_auth", "true");
+      const pinInput = document.getElementById('adminPin');
+      const errEl = document.getElementById('loginError');
+      const btn = document.getElementById('loginSubmitBtn');
+      const btnText = document.getElementById('loginBtnText');
+
+      const pin = pinInput.value.trim();
+      if (!pin) return;
+
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btnText.textContent = 'Memverifikasi PIN...';
+
+      try {
+        const orders = await fetchOrdersWithPin(pin);
+        currentAdminPin = pin;
+        currentOrders = orders;
+        sessionStorage.setItem(SESSION_PIN_KEY, pin);
         showDashboard();
-      } else {
-        const err = document.getElementById("loginError");
-        err.textContent = "PIN Keamanan tidak sesuai!";
-        err.classList.remove("hidden");
+      } catch (err) {
+        sessionStorage.removeItem(SESSION_PIN_KEY);
+        errEl.textContent = err.message || 'Gagal terhubung ke Google Sheets.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'Masuk Dashboard';
       }
     }
 
     function showDashboard() {
-      document.getElementById("loginScreen").classList.add("hidden");
-      document.getElementById("dashboardScreen").classList.remove("hidden");
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('dashboardScreen').classList.remove('hidden');
       renderDashboardData();
+      document.getElementById('lastSyncText').textContent = 'Terakhir diperbarui: ' + new Date().toLocaleTimeString('id-ID');
+    }
+
+    async function refreshOrders() {
+      if (!currentAdminPin) return;
+      const icon = document.getElementById('refreshIcon');
+      const btn = document.getElementById('refreshBtn');
+      icon.classList.add('fa-spin');
+      btn.disabled = true;
+
+      try {
+        currentOrders = await fetchOrdersWithPin(currentAdminPin);
+        renderDashboardData();
+        document.getElementById('lastSyncText').textContent = 'Terakhir diperbarui: ' + new Date().toLocaleTimeString('id-ID');
+        showAdminToast('Data pesanan berhasil diperbarui');
+      } catch (err) {
+        showAdminToast(err.message || 'Gagal memuat ulang data', true);
+      } finally {
+        icon.classList.remove('fa-spin');
+        btn.disabled = false;
+      }
     }
 
     function handleLogout() {
-      sessionStorage.removeItem("gp_admin_auth");
-      window.location.reload();
+      currentAdminPin = '';
+      currentOrders = [];
+      sessionStorage.removeItem(SESSION_PIN_KEY);
+      document.getElementById('adminPin').value = '';
+      document.getElementById('dashboardScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function statusSelectClasses(status) {
+      switch (status) {
+        case 'Lunas':
+          return 'bg-blue-50 text-blue-700 border-blue-200';
+        case 'Dikirim':
+          return 'bg-purple-50 text-purple-700 border-purple-200';
+        case 'Selesai':
+          return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        default:
+          return 'bg-amber-50 text-amber-800 border-amber-200';
+      }
+    }
+
+    async function updateOrderStatus(order, selectEl) {
+      const previousStatus = order.status;
+      const newStatus = selectEl.value;
+      if (newStatus === previousStatus) return;
+
+      selectEl.disabled = true;
+
+      try {
+        const res = await fetch(SHEETS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'updateStatus',
+            pin: currentAdminPin,
+            id: order.id,
+            status: newStatus
+          })
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        let resData = null;
+        const text = await res.text();
+        if (text) {
+          try { resData = JSON.parse(text); } catch (e) { /* respons teks biasa tetap dianggap sukses jika HTTP 200 */ }
+        }
+
+        if (resData && (resData.ok === false || resData.success === false || resData.status === 'error' || resData.error)) {
+          throw new Error(resData.error || resData.message || 'Gagal memperbarui status');
+        }
+
+        order.status = newStatus;
+        selectEl.className = `px-2.5 py-1.5 rounded-xl border text-xs font-bold focus:outline-none cursor-pointer transition ${statusSelectClasses(newStatus)}`;
+        showAdminToast(`Status ${order.id} diubah ke "${newStatus}"`);
+      } catch (err) {
+        selectEl.value = previousStatus;
+        showAdminToast(`Gagal ubah status: ${err.message}`, true);
+      } finally {
+        selectEl.disabled = false;
+      }
     }
 
     function renderDashboardData() {
-      const raw = localStorage.getItem("gelaspagi_orders_v1") || "[]";
-      const orders = JSON.parse(raw);
-
-      document.getElementById("kpiTotalOrders").textContent = orders.length;
+      document.getElementById('kpiTotalOrders').textContent = String(currentOrders.length);
 
       let totalBottles = 0;
       let totalRevenue = 0;
       const variantCounts = {};
 
-      const tbody = document.getElementById("ordersTableBody");
-      tbody.innerHTML = orders.length === 0 
-        ? `<tr><td colspan="6" class="p-8 text-center text-gray-400">Belum ada pesanan yang tersimpan.</td></tr>`
-        : "";
+      const tbody = document.getElementById('ordersTableBody');
+      tbody.textContent = '';
 
-      orders.forEach(o => {
-        totalRevenue += o.totals.total || 0;
-        
-        let itemDescriptions = [];
-        (o.items || []).forEach(it => {
-          totalBottles += it.quantity;
-          variantCounts[it.name] = (variantCounts[it.name] || 0) + it.quantity;
-          itemDescriptions.push(`${it.name} (${it.quantity}x)`);
+      if (currentOrders.length === 0) {
+        const emptyTr = document.createElement('tr');
+        const emptyTd = document.createElement('td');
+        emptyTd.colSpan = 7;
+        emptyTd.className = 'p-8 text-center text-gray-400';
+        emptyTd.textContent = 'Belum ada pesanan di Google Sheets.';
+        emptyTr.appendChild(emptyTd);
+        tbody.appendChild(emptyTr);
+      }
+
+      currentOrders.forEach(o => {
+        totalRevenue += o.total;
+        totalBottles += o.qty;
+
+        o.variants.forEach(v => {
+          variantCounts[v.name] = (variantCounts[v.name] || 0) + v.qty;
         });
 
-        const tr = document.createElement("tr");
-        tr.className = "hover:bg-gray-50 transition";
-        tr.innerHTML = `
-          <td class="p-3.5 font-mono font-bold text-brand-sageDark">${o.id}</td>
-          <td class="p-3.5">
-            <span class="font-bold text-gray-800 block">${o.order.name}</span>
-            <span class="text-gray-400 font-mono">${o.order.phone}</span>
-          </td>
-          <td class="p-3.5 text-gray-600 max-w-xs truncate">${o.order.address}</td>
-          <td class="p-3.5 text-gray-700">${itemDescriptions.join(", ")}</td>
-          <td class="p-3.5"><span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">${o.order.payment}</span></td>
-          <td class="p-3.5 text-right font-bold text-gray-900">Rp ${(o.totals.total || 0).toLocaleString("id-ID")}</td>
-        `;
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-gray-50 transition align-top';
+
+        // 1. ID Order & Waktu
+        const tdId = document.createElement('td');
+        tdId.className = 'p-3.5 whitespace-nowrap';
+        const idSpan = document.createElement('span');
+        idSpan.className = 'font-mono font-bold text-brand-sageDark block';
+        idSpan.textContent = o.id;
+        tdId.appendChild(idSpan);
+        if (o.timestamp) {
+          const dateSpan = document.createElement('span');
+          dateSpan.className = 'text-[11px] text-gray-400 block mt-0.5';
+          dateSpan.textContent = formatDateDisplay(o.timestamp);
+          tdId.appendChild(dateSpan);
+        }
+
+        // 2. Nama & Kontak
+        const tdCust = document.createElement('td');
+        tdCust.className = 'p-3.5';
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'font-bold text-gray-800 block';
+        nameSpan.textContent = o.name;
+        const phoneSpan = document.createElement('span');
+        phoneSpan.className = 'text-gray-500 font-mono block mt-0.5';
+        phoneSpan.textContent = o.phone;
+        tdCust.appendChild(nameSpan);
+        tdCust.appendChild(phoneSpan);
+
+        // 3. Alamat Pengiriman
+        const tdAddr = document.createElement('td');
+        tdAddr.className = 'p-3.5 text-gray-600 max-w-xs break-words';
+        tdAddr.textContent = o.address;
+
+        // 4. Item Pesanan
+        const tdItems = document.createElement('td');
+        tdItems.className = 'p-3.5 text-gray-700 max-w-sm break-words';
+        tdItems.textContent = o.itemsText;
+
+        // 5. Metode Bayar
+        const tdPay = document.createElement('td');
+        tdPay.className = 'p-3.5 whitespace-nowrap';
+        const payBadge = document.createElement('span');
+        payBadge.className = 'px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-semibold inline-block';
+        payBadge.textContent = o.payment;
+        tdPay.appendChild(payBadge);
+
+        // 6. Total Bayar
+        const tdTotal = document.createElement('td');
+        tdTotal.className = 'p-3.5 text-right font-bold text-gray-900 whitespace-nowrap';
+        tdTotal.textContent = 'Rp ' + o.total.toLocaleString('id-ID');
+
+        // 7. Dropdown Status Pesanan
+        const tdStatus = document.createElement('td');
+        tdStatus.className = 'p-3.5 whitespace-nowrap';
+        const select = document.createElement('select');
+        select.setAttribute('aria-label', `Ubah status pesanan ${o.id}`);
+        select.className = `px-2.5 py-1.5 rounded-xl border text-xs font-bold focus:outline-none cursor-pointer transition ${statusSelectClasses(o.status)}`;
+
+        const optionsList = ORDER_STATUSES.includes(o.status)
+          ? ORDER_STATUSES
+          : [o.status, ...ORDER_STATUSES];
+
+        optionsList.forEach(st => {
+          const opt = document.createElement('option');
+          opt.value = st;
+          opt.textContent = st;
+          if (st === o.status) opt.selected = true;
+          select.appendChild(opt);
+        });
+
+        select.addEventListener('change', () => updateOrderStatus(o, select));
+        tdStatus.appendChild(select);
+
+        tr.appendChild(tdId);
+        tr.appendChild(tdCust);
+        tr.appendChild(tdAddr);
+        tr.appendChild(tdItems);
+        tr.appendChild(tdPay);
+        tr.appendChild(tdTotal);
+        tr.appendChild(tdStatus);
         tbody.appendChild(tr);
       });
 
-      document.getElementById("kpiTotalBottles").textContent = totalBottles + " Botol";
-      document.getElementById("kpiTotalRevenue").textContent = "Rp " + totalRevenue.toLocaleString("id-ID");
+      document.getElementById('kpiTotalBottles').textContent = totalBottles + ' Botol';
+      document.getElementById('kpiTotalRevenue').textContent = 'Rp ' + totalRevenue.toLocaleString('id-ID');
 
-      // Hitung varian terbanyak
-      let topVariant = "-";
+      let topVariant = '-';
       let maxCount = 0;
-      for (const [name, count] of Object.entries(variantCounts)) {
+      for (const [vName, count] of Object.entries(variantCounts)) {
         if (count > maxCount) {
           maxCount = count;
-          topVariant = `${name} (${count}x)`;
+          topVariant = `${vName} (${count}x)`;
         }
       }
-      document.getElementById("kpiTopVariant").textContent = topVariant;
+      document.getElementById('kpiTopVariant').textContent = topVariant;
     }
 
-    // Auto login check
-    if (sessionStorage.getItem("gp_admin_auth") === "true") {
-      showDashboard();
+    // Mencegah CSV Formula Injection di Excel & membungkus kutip ganda dengan benar
+    function formatCsvCell(value, isNumeric = false) {
+      if (isNumeric) return String(Number(value || 0));
+      let str = String(value ?? '').replace(/\r?\n/g, ' ');
+      if (/^[=+\-@\t\r]/.test(str)) {
+        str = "'" + str;
+      }
+      return '"' + str.replace(/"/g, '""') + '"';
     }
+
+    function exportOrdersToCSV() {
+      if (!currentOrders || currentOrders.length === 0) {
+        showAdminToast('Belum ada data pesanan untuk diekspor', true);
+        return;
+      }
+
+      const headers = [
+        'ID Order',
+        'Tanggal',
+        'Nama Pelanggan',
+        'No WhatsApp',
+        'Alamat Pengiriman',
+        'Jumlah Item/Botol',
+        'Item Pesanan',
+        'Metode Bayar',
+        'Diskon (Rp)',
+        'Total Bayar (Rp)',
+        'Status'
+      ];
+
+      const rows = currentOrders.map(o => [
+        formatCsvCell(o.id),
+        formatCsvCell(formatDateDisplay(o.timestamp) || o.timestamp),
+        formatCsvCell(o.name),
+        formatCsvCell(o.phone),
+        formatCsvCell(o.address),
+        formatCsvCell(o.qty, true),
+        formatCsvCell(o.itemsText),
+        formatCsvCell(o.payment),
+        formatCsvCell(o.discount, true),
+        formatCsvCell(o.total, true),
+        formatCsvCell(o.status)
+      ].join(','));
+
+      // Tambahkan UTF-8 BOM (\uFEFF) agar Microsoft Excel membaca karakter UTF-8 dengan rapi
+      const csvContent = '\uFEFF' + [headers.map(h => formatCsvCell(h)).join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const now = new Date();
+      const dateTag = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `Pesanan_Gelas_Pagi_${dateTag}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showAdminToast('File CSV berhasil diunduh!');
+    }
+
+    // Jika PIN masih tersimpan di sesi tab ini, verifikasi ulang langsung ke Google Sheets
+    window.addEventListener('DOMContentLoaded', async () => {
+      const savedPin = sessionStorage.getItem(SESSION_PIN_KEY);
+      if (!savedPin) return;
+
+      document.getElementById('adminPin').value = savedPin;
+      const btn = document.getElementById('loginSubmitBtn');
+      const btnText = document.getElementById('loginBtnText');
+      btn.disabled = true;
+      btnText.textContent = 'Memuat sesi...';
+
+      try {
+        const orders = await fetchOrdersWithPin(savedPin);
+        currentAdminPin = savedPin;
+        currentOrders = orders;
+        showDashboard();
+      } catch (e) {
+        sessionStorage.removeItem(SESSION_PIN_KEY);
+        document.getElementById('adminPin').value = '';
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'Masuk Dashboard';
+      }
+    });
   </script>
 </body>
 </html>

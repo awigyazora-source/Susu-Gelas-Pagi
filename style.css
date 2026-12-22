@@ -1,15 +1,19 @@
 /* =========================================================
-   GELAS PAGI - style.css
-   Hanya berisi CSS custom yang TIDAK tersedia di Tailwind.
-   Warna, spacing, dan layout diatur lewat class Tailwind di index.html
-   (palet warna ada di tailwind.config di dalam index.html).
+   GELAS PAGI - style.css (Peta Kode / Daftar Isi)
+   Berisi CSS custom tambahan di luar utility Tailwind CSS:
+   [01] SCROLL HALUS HALAMAN
+   [02] EFEK KILAP BOTOL (.bottle-sheen)
+   [03] BAYANGAN LEMBUT KARTU (.soft-shadow)
+   [04] SEMBUNYIKAN SCROLLBAR FILTER (.no-scrollbar)
+   [05] STATUS AKTIF OPSI MODAL & METODE PEMBAYARAN
    ========================================================= */
 
+/* [01] SCROLL HALUS HALAMAN: membuat klik menu navigasi bergulir lembut */
 html {
   scroll-behavior: smooth;
 }
 
-/* Efek kilap pada botol susu */
+/* [02] EFEK KILAP BOTOL: gradasi cahaya halus pada ilustrasi botol & ikon */
 .bottle-sheen {
   background-image: linear-gradient(
     105deg,
@@ -19,28 +23,28 @@ html {
   );
 }
 
-/* Bayangan lembut untuk kartu */
+/* [03] BAYANGAN LEMBUT KARTU: efek bayangan hijau sage tipis pada kartu produk */
 .soft-shadow {
   box-shadow: 0 8px 24px rgba(102, 128, 94, 0.1);
 }
 
-/* Sembunyikan scrollbar (untuk baris filter kategori) */
+/* [04] SEMBUNYIKAN SCROLLBAR: merapikan baris tombol filter kategori di layar HP */
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 
-/* Tombol pilihan di modal kustomisasi (gula & suhu) */
+/* [05] STATUS AKTIF OPSI: highlight tombol gula/suhu & kartu radio pembayaran terpilih */
 .option-btn.is-selected {
   border-color: #8aa682;
   background-color: rgba(232, 239, 230, 0.6);
   color: #66805e;
 }
 
-/* Kartu metode pembayaran: otomatis ter-highlight kalau radio-nya dipilih */
 .payment-radio-label:has(input:checked) {
   border-color: #8aa682;
   background-color: rgba(232, 239, 230, 0.4);

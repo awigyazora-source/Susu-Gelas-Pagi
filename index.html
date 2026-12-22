@@ -1,4 +1,22 @@
 <!DOCTYPE html>
+<!-- =========================================================
+     GELAS PAGI - index.html (Peta Kode / Daftar Isi)
+     Cari nomor di bawah ini (Ctrl+F) untuk lompat ke bagiannya:
+     [01] KONFIGURASI WARNA & FONT (TAILWIND)
+     [02] TICKER PROMO ATAS
+     [03] NAVBAR & PENCARIAN
+     [04] HERO / BANNER UTAMA
+     [05] KATALOG & FILTER PRODUK
+     [06] SEKSI DINGIN & SEGAR
+     [07] KEUNGGULAN PRODUK
+     [08] FAQ
+     [09] MODAL KUSTOMISASI
+     [10] KERANJANG (DRAWER)
+     [11] MODAL CHECKOUT
+     [12] MODAL QRIS
+     [13] TOAST NOTIFIKASI
+     [14] FOOTER
+     ========================================================= -->
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -27,6 +45,7 @@
   <!-- FontAwesome Icons (versi gratis) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
+  <!-- ===================== [01] KONFIGURASI WARNA & FONT (TAILWIND) ===================== -->
   <script>
     tailwind.config = {
       theme: {
@@ -79,7 +98,7 @@
 
 <body class="font-sans bg-brand-cream text-brand-charcoal antialiased min-h-screen flex flex-col selection:bg-brand-sage selection:text-white">
 
-  <!-- ===================== TICKER ATAS ===================== -->
+  <!-- ===================== [02] TICKER PROMO ATAS ===================== -->
   <div class="bg-brand-sageDark text-white text-xs sm:text-sm py-2 overflow-hidden border-b border-white/20 select-none">
     <!-- Dua grup identik supaya animasi marquee (-50%) berulang mulus -->
     <div class="flex w-max whitespace-nowrap animate-marquee font-medium tracking-wide">
@@ -98,19 +117,19 @@
     </div>
   </div>
 
-  <!-- ===================== NAVBAR ===================== -->
+  <!-- ===================== [03] NAVBAR & PENCARIAN ===================== -->
   <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-brand-sageLight/70">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
 
       <!-- Logo -->
       <a href="#" class="flex items-center gap-3 group">
-        <div class="w-12 h-12 rounded-2xl bg-brand-sage flex items-center justify-center text-white text-2xl shadow-md shadow-brand-sage/30 group-hover:scale-105 transition-transform">
-          <i class="fa-solid fa-glass-water"></i>
+        <div class="w-12 h-12 flex items-center justify-center group-hover:scale-105 transition-transform">
+          <img src="images/favicon.png" alt="Logo Gelas Pagi" class="w-full h-full object-contain">
         </div>
         <div>
           <span class="font-cute text-2xl sm:text-3xl font-bold tracking-tight text-brand-sageDark flex items-center gap-1.5">
             Gelas Pagi
-            <span class="text-xs bg-brand-butter text-amber-800 font-sans px-2 py-0.5 rounded-full uppercase tracking-wider font-bold">Fresh</span>
+            
           </span>
           <p class="text-[11px] text-gray-500 font-medium tracking-tight hidden sm:block">Fresh milk for a brighter day</p>
         </div>
@@ -163,78 +182,62 @@
     </div>
   </header>
 
-  <!-- ===================== HERO ===================== -->
-  <section class="relative overflow-hidden py-12 md:py-20 bg-gradient-to-b from-brand-sageLight/50 via-brand-cream to-white">
-    <div class="absolute -top-10 -left-10 w-48 h-48 bg-white/80 rounded-full blur-2xl pointer-events-none"></div>
-    <div class="absolute top-1/2 -right-16 w-60 h-60 bg-brand-peach/40 rounded-full blur-3xl pointer-events-none"></div>
+  <!-- ===================== [04] HERO / BANNER UTAMA ===================== -->
+  <section class="relative overflow-hidden min-h-[480px] md:min-h-0 md:aspect-[16/9] flex items-center">
+    <img
+      src="images/Banner-Susu-Gelas-Pagi.webp"
+      alt="Gelas Pagi Fresh Milk 5 Varian"
+      fetchpriority="high"
+      class="absolute inset-0 w-full h-full object-cover object-right-bottom">
 
-    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+    <div class="md:hidden absolute inset-0 bg-gradient-to-r from-[#263522]/85 via-[#263522]/60 to-[#263522]/25 pointer-events-none"></div>
+    <div class="hidden md:block absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, rgba(38, 53, 34, 0.78) 0%, rgba(38, 53, 34, 0.48) 24%, rgba(38, 53, 34, 0) 48%);"></div>
 
-        <!-- Teks hero -->
-        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-butter text-amber-900 border border-amber-200/80 text-xs font-semibold shadow-sm animate-pulse-subtle">
-            <span class="text-base">🥛</span> Susu segar dalam botol gemas
-          </div>
-
-          <h1 class="font-cute text-4xl sm:text-5xl lg:text-6xl text-brand-charcoal leading-tight">
-            Susu Segar Dingin <br>
-            <span class="text-brand-sage underline decoration-brand-peach decoration-wavy decoration-2">Bikin Mood Pagi</span> Makin Ceria!
-          </h1>
-
-          <p class="text-gray-600 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed">
-            Susu segar dengan varian rasa unik dan kemasan botol gemas yang siap menemani aktivitas harimu.
-          </p>
-
-          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
-            <a href="#menu-katalog" class="px-7 py-3.5 rounded-2xl bg-brand-sage hover:bg-brand-sageDark text-white font-cute text-lg font-bold shadow-xl shadow-brand-sage/25 transition-all hover:-translate-y-0.5 flex items-center gap-3">
-              <span>Pesan Sekarang</span>
-              <i class="fa-solid fa-arrow-down-long text-sm animate-bounce"></i>
-            </a>
-            <button onclick="applyPromoCode(CONFIG.VOUCHER_CODE)" class="px-5 py-3.5 rounded-2xl bg-white border-2 border-brand-peach hover:border-pink-300 text-brand-charcoal font-semibold text-sm transition-all flex items-center gap-2 shadow-sm">
-              <i class="fa-solid fa-tags text-pink-500"></i>
-              <span>Klaim Kupon Diskon 15%</span>
-            </button>
-          </div>
-
-          <!-- Info singkat (tanpa angka rating/ulasan buatan) -->
-          <div class="pt-6 border-t border-gray-200/70 grid grid-cols-3 gap-4 max-w-md mx-auto lg:mx-0 text-center">
-            <div>
-              <p class="font-cute text-2xl font-bold text-brand-sageDark">5</p>
-              <p class="text-xs text-gray-500 font-medium">Pilihan Rasa</p>
-            </div>
-            <div>
-              <p class="font-cute text-2xl font-bold text-brand-sageDark">250 ml</p>
-              <p class="text-xs text-gray-500 font-medium">Botol Praktis</p>
-            </div>
-            <div>
-              <p class="font-cute text-2xl font-bold text-brand-sageDark">Dingin</p>
-              <p class="text-xs text-gray-500 font-medium">Dikirim Dengan Kualitas Terbaik</p>
-            </div>
-          </div>
+    <div class="w-full max-w-[1600px] mx-auto px-6 sm:px-10 lg:px-14 xl:px-16 py-12 relative z-10">
+      <div class="max-w-lg space-y-5">
+        <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md border border-white/30 text-white text-xs font-semibold rounded-full px-3.5 py-1.5 shadow-sm">
+          <span>🥛 Susu Sapi Segar • Kota Malang</span>
         </div>
 
-        <!-- Foto hero: lineup 5 rasa -->
-        <div class="lg:col-span-5 relative flex justify-center">
-          <div class="relative w-full max-w-sm">
-            <div class="absolute -inset-3 bg-brand-sage/20 rounded-[2rem] rotate-2"></div>
-            <img
-              src="images/varian-botol.png"
-              alt="Lima varian susu botol Gelas Pagi: Chocolate, Choco Oreo, Original, Melon, dan Vanilla"
-              width="607" height="813"
-              fetchpriority="high"
-              class="relative w-full aspect-[3/4] object-cover rounded-3xl shadow-2xl border-4 border-white">
-            <div class="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-white rounded-full px-4 py-2 shadow-lg text-xs font-semibold text-brand-sageDark whitespace-nowrap flex items-center gap-2">
-              <i class="fa-solid fa-circle-check text-brand-sage"></i> Botol 250ml · 5 pilihan rasa
-            </div>
-          </div>
+        <h1 class="font-cute text-4xl sm:text-5xl lg:text-[3.4rem] font-bold text-white leading-tight drop-shadow-sm">
+          Susu Segar Dingin<br>
+          Bikin Mood Pagi <span class="text-brand-butter">Makin Ceria!</span>
+        </h1>
+
+        <p class="text-white/90 text-sm sm:text-base leading-relaxed">
+          5 varian rasa unik & kemasan 1 Liter dari susu sapi segar pilihan, dikirim dingin langsung ke depan pintu.
+        </p>
+
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a href="#menu-katalog" class="bg-brand-butter text-brand-sageDark hover:bg-white font-cute text-base sm:text-lg font-bold shadow-xl rounded-2xl px-7 py-3.5 transition-all hover:-translate-y-0.5 flex items-center gap-3">
+            <span>Pesan Sekarang</span>
+            <i class="fa-solid fa-arrow-down-long text-sm animate-bounce"></i>
+          </a>
+          <button onclick="applyPromoCode(CONFIG.VOUCHER_CODE)" class="bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/40 text-white font-semibold text-sm rounded-2xl px-5 py-3.5 transition-all flex items-center gap-2 shadow-sm">
+            <i class="fa-solid fa-tags text-brand-butter"></i>
+            <span>Klaim Diskon 15%</span>
+          </button>
         </div>
 
+        <div class="border-t border-white/25 pt-5 grid grid-cols-3 gap-4 max-w-md text-white">
+          <div>
+            <p class="font-cute text-xl sm:text-2xl font-bold text-brand-butter">5</p>
+            <p class="text-xs text-white/80 font-medium">Pilihan Rasa</p>
+          </div>
+          <div>
+            <p class="font-cute text-xl sm:text-2xl font-bold text-brand-butter">250 ml & 1L</p>
+            <p class="text-xs text-white/80 font-medium">Kemasan Praktis</p>
+          </div>
+          <div>
+            <p class="font-cute text-xl sm:text-2xl font-bold text-brand-butter">Gratis</p>
+            <p class="text-xs text-white/80 font-medium">Ongkir Malang</p>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ===================== KATALOG ===================== -->
+  <!-- ===================== [05] KATALOG & FILTER PRODUK ===================== -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10" id="menu-katalog">
 
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
@@ -257,13 +260,13 @@
     <div id="emptySearchNotice" class="hidden text-center py-16">
       <div class="w-20 h-20 mx-auto rounded-full bg-brand-cream flex items-center justify-center text-4xl mb-3">🔍</div>
       <h3 class="font-cute text-xl text-gray-700">Rasa susu tidak ditemukan</h3>
-      <p class="text-gray-500 text-sm mt-1">Coba kata kunci lain seperti "Melon", "Oreo", atau "Bundle".</p>
+      <p class="text-gray-500 text-sm mt-1">Coba kata kunci lain seperti "Melon", "Oreo", atau "1 Liter".</p>
       <button onclick="resetSearchAndFilter()" class="mt-4 px-4 py-2 rounded-xl bg-brand-sage text-white text-xs font-semibold">Tampilkan Semua Produk</button>
     </div>
 
-    <!-- ===================== FOTO: DINGIN & SEGAR ===================== -->
-    <section class="mt-20 pt-12 border-t border-gray-200">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center max-w-5xl mx-auto">
+    <!-- ===================== [06] SEKSI DINGIN & SEGAR ===================== -->
+    <section class="mt-16">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center bg-brand-sageLight/60 border border-brand-sage/20 rounded-[2rem] p-6 sm:p-10 lg:p-12 max-w-5xl mx-auto">
         <img
           src="images/botol-es.png"
           alt="Tiga botol susu Gelas Pagi rasa Chocolate, Original, dan Melon di atas es batu"
@@ -272,7 +275,7 @@
           class="w-full max-w-sm mx-auto md:max-w-none aspect-[4/5] object-cover rounded-3xl shadow-xl border-4 border-white">
 
         <div class="space-y-4 text-center md:text-left">
-          <span class="inline-block text-xs font-bold uppercase tracking-widest text-brand-sageDark bg-brand-sageLight px-3 py-1 rounded-full">Dingin & Segar</span>
+          <span class="inline-block text-xs font-bold uppercase tracking-widest text-brand-sageDark bg-white shadow-sm px-3 py-1 rounded-full">Dingin & Segar</span>
           <h2 class="font-cute text-3xl sm:text-4xl text-brand-charcoal leading-tight">Dingin banget, siap diminum kapan saja</h2>
           <p class="text-gray-600 text-sm sm:text-base leading-relaxed">
             Setiap botol dikirim dengan hati hati, sehingga tetap menjaga kualitas dan rasa sampai di tangan konsumen. Tinggal buka, minum, dan mulai harimu dengan ceria.
@@ -291,7 +294,105 @@
       </div>
     </section>
 
-    <!-- ===================== KEUNGGULAN ===================== -->
+    <!-- ===================== [06B] CARA PESAN MUDAH (3 LANGKAH) ===================== -->
+    <section class="mt-20 pt-12 border-t border-gray-200">
+      <div class="text-center max-w-2xl mx-auto">
+        <span class="text-xs font-bold uppercase tracking-widest text-brand-sageDark bg-brand-sageLight px-3 py-1 rounded-full">CARA PESAN</span>
+        <h2 class="font-cute text-3xl text-brand-charcoal mt-2">Pesan Segarnya Cuma 3 Langkah!</h2>
+        <p class="text-gray-500 text-sm mt-1">Praktis lewat HP, tanpa perlu bikin akun.</p>
+        <span class="inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full bg-brand-butter/80 border border-amber-200/70 text-amber-900 text-[11px] font-semibold"><i class="fa-regular fa-clock"></i> Selesai kurang dari 2 menit</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto mt-10 relative">
+        <!-- Langkah 01 -->
+        <div class="relative z-10 bg-white rounded-3xl p-6 border border-gray-100 soft-shadow hover:border-brand-sage/40 hover:-translate-y-1 transition-all text-center flex flex-col justify-between">
+          <div>
+            <div class="relative w-16 h-16 mx-auto mb-4">
+              <div class="w-16 h-16 rounded-2xl bg-brand-sageLight text-brand-sageDark flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-bottle-water"></i>
+              </div>
+              <span class="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-brand-sageDark text-white font-cute text-xs font-bold flex items-center justify-center shadow-sm ring-2 ring-white">01</span>
+            </div>
+            <h3 class="font-cute text-lg font-bold text-gray-800 mb-1.5">Pilih Rasa & Ukuran</h3>
+            <p class="text-xs text-gray-500 leading-relaxed">
+              Pilih varian 250 ml atau Susu Original 1 Liter, atur suhu & tingkat manis (khusus Original), lalu masukkan ke keranjang.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-gray-100 flex flex-wrap justify-center gap-1.5">
+            <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-brand-sageLight text-brand-sageDark">250 ml</span>
+            <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-brand-sageLight text-brand-sageDark">1 Liter</span>
+            <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-brand-sageLight text-brand-sageDark">Atur Suhu</span>
+          </div>
+          <div aria-hidden="true" class="hidden md:flex absolute top-1/2 -right-5 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white border border-brand-sage/25 text-brand-sageDark shadow-sm items-center justify-center">
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </div>
+        </div>
+
+        <!-- Langkah 02 -->
+        <div class="relative z-10 bg-white rounded-3xl p-6 border border-gray-100 soft-shadow hover:border-brand-sage/40 hover:-translate-y-1 transition-all text-center flex flex-col justify-between">
+          <div>
+            <div class="relative w-16 h-16 mx-auto mb-4">
+              <div class="w-16 h-16 rounded-2xl bg-brand-butter text-amber-800 flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-qrcode"></i>
+              </div>
+              <span class="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-amber-600 text-white font-cute text-xs font-bold flex items-center justify-center shadow-sm ring-2 ring-white">02</span>
+            </div>
+            <h3 class="font-cute text-lg font-bold text-gray-800 mb-1.5">Isi Form & Bayar</h3>
+            <p class="text-xs text-gray-500 leading-relaxed">
+              Lengkapi nama, nomor WA, dan alamat pengiriman. Pilih bayar via QRIS, Transfer Bank, atau COD.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-gray-100 flex flex-wrap justify-center gap-1.5">
+            <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-brand-butter text-amber-900">QRIS</span>
+            <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-brand-butter text-amber-900">Transfer</span>
+            <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-brand-butter text-amber-900">COD</span>
+          </div>
+          <div aria-hidden="true" class="hidden md:flex absolute top-1/2 -right-5 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white border border-brand-sage/25 text-brand-sageDark shadow-sm items-center justify-center">
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </div>
+        </div>
+
+        <!-- Langkah 03 -->
+        <div class="relative z-10 bg-white rounded-3xl p-6 border border-gray-100 soft-shadow hover:border-brand-sage/40 hover:-translate-y-1 transition-all text-center flex flex-col justify-between">
+          <div>
+            <div class="relative w-16 h-16 mx-auto mb-4">
+              <div class="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-2xl">
+                <i class="fa-brands fa-whatsapp"></i>
+              </div>
+              <span class="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-emerald-600 text-white font-cute text-xs font-bold flex items-center justify-center shadow-sm ring-2 ring-white">03</span>
+            </div>
+            <h3 class="font-cute text-lg font-bold text-gray-800 mb-1.5">Konfirmasi WA & Diantar</h3>
+            <p class="text-xs text-gray-500 leading-relaxed">
+              Screenshot bukti bayar (jika QRIS), kirim pesanan ke WhatsApp admin, lalu tunggu susu dingin sampai di depan pintu!
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-gray-100 flex flex-wrap justify-center gap-1.5">
+            <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Fast Response</span>
+            <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Ongkir Rp 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Strip Tips Cepat & Tombol CTA -->
+      <div class="max-w-5xl mx-auto mt-6">
+        <div class="bg-brand-butter/60 border border-amber-200/70 rounded-2xl p-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p class="text-xs text-amber-950 font-medium text-center sm:text-left">
+            💡 Tips: Siapkan screenshot bukti transfer QRIS agar pesananmu lebih cepat diproses.
+          </p>
+          <div class="flex flex-wrap justify-center gap-2 shrink-0">
+            <a href="#menu-katalog" class="bg-brand-sageDark hover:bg-brand-charcoal text-white font-cute text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-sm">
+              Mulai Pesan
+            </a>
+            <a href="https://wa.me/62881080014640" target="_blank" rel="noopener noreferrer" class="bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5">
+              <i class="fa-brands fa-whatsapp"></i>
+              <span>Tanya Admin</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== [07] KEUNGGULAN PRODUK ===================== -->
     <section class="mt-20 pt-12 border-t border-gray-200">
       <div class="text-center max-w-2xl mx-auto mb-12">
         <span class="text-xs font-bold uppercase tracking-widest text-brand-sageDark bg-brand-sageLight px-3 py-1 rounded-full">Kenapa Gelas Pagi</span>
@@ -333,7 +434,7 @@
       Contoh struktur kartu bisa dilihat di bagian "Keunggulan" di atas.
     -->
 
-    <!-- ===================== FAQ ===================== -->
+    <!-- ===================== [08] FAQ ===================== -->
     <section class="mt-20 max-w-3xl mx-auto">
       <div class="text-center mb-8">
         <h2 class="font-cute text-3xl font-bold text-brand-charcoal">Pertanyaan Populer (FAQ)</h2>
@@ -376,7 +477,7 @@
 
   </main>
 
-  <!-- ===================== MODAL KUSTOMISASI ===================== -->
+  <!-- ===================== [09] MODAL KUSTOMISASI ===================== -->
   <div id="customizeModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="relative bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
 
@@ -394,19 +495,6 @@
       </div>
 
       <div class="p-6 space-y-6 overflow-y-auto flex-1 text-sm">
-
-        <!-- Khusus produk bundle: tulis 4 rasa pilihan -->
-        <div id="bundleFlavorBox" class="hidden">
-          <label for="bundleFlavorInput" class="block font-cute text-sm font-bold text-gray-800 mb-1">
-            Pilih 4 rasa kamu (4 botol): <span class="text-red-500">*</span>
-          </label>
-          <input
-            type="text"
-            id="bundleFlavorInput"
-            placeholder="Contoh: Original, Melon, Oreo, Chocolate"
-            class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-brand-sage">
-          <p class="text-[11px] text-gray-400 mt-1">Pilihan: Original, Melon, Oreo, Chocolate, Vanilla (boleh kembar)</p>
-        </div>
 
         <!-- Level gula (hanya tampil untuk produk dengan allowCustomSugar: true) -->
         <div id="sugarOptionContainer">
@@ -454,7 +542,7 @@
     </div>
   </div>
 
-  <!-- ===================== KERANJANG (DRAWER) ===================== -->
+  <!-- ===================== [10] KERANJANG (DRAWER) ===================== -->
   <div id="cartDrawerBackdrop" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden" onclick="toggleCartModal(false)"></div>
 
   <aside id="cartDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
@@ -550,7 +638,7 @@
     </div>
   </aside>
 
-  <!-- ===================== MODAL CHECKOUT ===================== -->
+  <!-- ===================== [11] MODAL CHECKOUT ===================== -->
   <div id="checkoutModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="relative bg-white w-full max-w-xl rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
 
@@ -565,6 +653,7 @@
       </div>
 
       <form id="orderForm" onsubmit="handleOrderSubmission(event)" class="p-6 overflow-y-auto flex-1 space-y-4 text-xs">
+        <input type="text" id="hpWebsite" name="website" autocomplete="off" tabindex="-1" class="hidden" aria-hidden="true">
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -641,7 +730,7 @@
     </div>
   </div>
 
-  <!-- ===================== MODAL QRIS STATIS ===================== -->
+  <!-- ===================== [12] MODAL QRIS ===================== -->
   <div id="qrisModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl p-5 sm:p-6 max-w-md w-full text-center space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -743,21 +832,21 @@
     </div>
   </div>
 
-  <!-- ===================== TOAST ===================== -->
+  <!-- ===================== [13] TOAST NOTIFIKASI ===================== -->
   <div id="toastNotification" role="status" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden px-5 py-3 rounded-full bg-brand-charcoal text-white text-xs font-medium shadow-2xl flex items-center gap-2.5">
     <i id="toastIcon" class="fa-solid fa-circle-check text-brand-melon"></i>
     <span id="toastMessage"></span>
   </div>
 
-  <!-- ===================== FOOTER ===================== -->
+  <!-- ===================== [14] FOOTER ===================== -->
   <footer class="bg-white border-t border-gray-200 mt-20 pt-12 pb-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
 
         <div class="space-y-3">
           <div class="flex items-center gap-2">
-            <div class="w-8 h-8 rounded-xl bg-brand-sage flex items-center justify-center text-white text-sm">
-              <i class="fa-solid fa-glass-water"></i>
+            <div class="w-8 h-8 flex items-center justify-center">
+              <img src="images/favicon.png" alt="Logo Gelas Pagi" class="w-full h-full object-contain">
             </div>
             <span class="font-cute text-xl font-bold text-brand-sageDark">Gelas Pagi</span>
           </div>

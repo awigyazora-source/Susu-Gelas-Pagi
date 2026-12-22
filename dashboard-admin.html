@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<!-- =========================================================
+     GELAS PAGI - dashboard-admin.html (Peta Kode / Daftar Isi)
+     Cari nomor seksi di bawah ini (Ctrl+F) untuk navigasi cepat:
+     [01] KONFIGURASI WARNA, FONT & PROTEKSI SESI AWAL
+     [02] SIDEBAR NAVIGASI KIRI (LOGO, MENU TAB, FOOTER)
+     [03] TOPBAR KANAN (LIHAT TOKO, MUAT ULANG, KELUAR)
+     [04] TAB 1: DASHBOARD (4 KPI, GRAFIK TREN & PANEL EFISIENSI)
+     [05] TAB 2: DAFTAR PESANAN (CARI, FILTER, TABEL & CATATAN)
+     [06] TAB 3: LAPORAN & PRODUK (RANKING 250ML, RINGKASAN 1L & HPP)
+     [07] LOGIKA JAVASCRIPT (GOOGLE SHEETS, PARSER 250ML/1L, CHART & CSV)
+     ========================================================= -->
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Eksekutif — Gelas Pagi</title>
+  <link rel="icon" type="image/png" href="images/favicon.png">
+
+  <!-- ===================== [01] KONFIGURASI WARNA, FONT & PROTEKSI SESI AWAL ===================== -->
+  <script>
+    // Proteksi sesi: jika belum login PIN di admin.html, langsung kembalikan ke admin.html
+    if (!sessionStorage.getItem('gp_admin_pin_session')) {
+      window.location.replace('admin.html');
+    }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              cream: '#FDFBF7',
+              butter: '#FFF5D6',
+              sage: '#8AA682',
+              sageDark: '#66805E',
+              sageLight: '#E8EFE6',
+              peach: '#FFDAC6',
+              charcoal: '#374151'
+            }
+          },
+          fontFamily: {
+            cute: ['"Fredoka"', 'cursive', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      main { padding: 0 !important; max-width: 100% !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #e5e7eb !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="bg-brand-cream font-sans text-brand-charcoal antialiased min-h-screen selection:bg-brand-sage selection:text-white">
+
+  <div class="min-h-screen lg:flex">
+
+    <!-- Backdrop Sidebar untuk Mobile -->
+    <div id="sidebarBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs hidden lg:hidden no-print"></div>
+
+    <!-- ===================== [02] SIDEBAR NAVIGASI KIRI (LOGO, MENU TAB, FOOTER) ===================== -->
+    <aside id="adminSidebar"
+      class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 shrink-0 bg-white border-r border-brand-sageLight flex flex-col justify-between -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out no-print">
+
+      <div>
+        <!-- Brand Header -->
+        <div class="px-6 py-5 border-b border-brand-sageLight/80 flex items-center justify-between">
+          <a href="index.html" title="Lihat Halaman Toko" class="flex items-center gap-3 group">
+            <div class="w-11 h-11 shrink-0 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <img src="images/favicon.png" alt="Logo Gelas Pagi" class="w-full h-full object-contain">
+            </div>
+            <div>
+              <span class="font-cute text-xl font-bold text-brand-sageDark block leading-none">Gelas Pagi</span>
+              <span class="inline-block mt-1 text-[9px] font-extrabold tracking-widest uppercase text-amber-900 bg-brand-butter px-2 py-0.5 rounded-md">
+                ADMIN CONTROL PANEL
+              </span>
+            </div>
+          </a>
+          <button type="button" onclick="toggleMobileSidebar(false)" aria-label="Tutup menu"
+            class="lg:hidden w-8 h-8 rounded-xl text-gray-400 hover:bg-gray-100 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Menu Tab Navigasi -->
+        <nav class="p-4 space-y-1.5" aria-label="Navigasi Dashboard">
+          <p class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-gray-400">Menu Panel</p>
+
+          <button type="button" id="navBtn-dashboard" onclick="switchTab('dashboard')"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition bg-brand-sageDark text-white shadow-md shadow-brand-sageDark/20">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-chart-pie w-4 text-center text-sm"></i>
+              <span>Dashboard</span>
+            </span>
+          </button>
+
+          <button type="button" id="navBtn-orders" onclick="switchTab('orders')"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition text-gray-600 hover:bg-brand-sageLight/60 hover:text-brand-sageDark">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-clipboard-list w-4 text-center text-sm"></i>
+              <span>Daftar Pesanan</span>
+            </span>
+            <span id="navPendingBadge" class="px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-amber-100 text-amber-800">0</span>
+          </button>
+
+          <button type="button" id="navBtn-reports" onclick="switchTab('reports')"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition text-gray-600 hover:bg-brand-sageLight/60 hover:text-brand-sageDark">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-chart-column w-4 text-center text-sm"></i>
+              <span>Laporan & Produk</span>
+            </span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Footer Sidebar -->
+      <div class="p-4 border-t border-brand-sageLight/80 bg-brand-cream/60">
+        <div class="p-3 rounded-2xl bg-white border border-brand-sageLight text-[11px] space-y-1">
+          <div class="flex items-center gap-1.5 font-bold text-brand-sageDark">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Database Sheets Aktif</span>
+          </div>
+          <p class="text-[10px] text-gray-400 leading-snug">Gelas Pagi • Kota Malang, Jawa Timur</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Area Utama Kanan -->
+    <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+
+      <!-- ===================== [03] TOPBAR KANAN (LIHAT TOKO, MUAT ULANG, KELUAR) ===================== -->
+      <header class="bg-white/95 backdrop-blur-md border-b border-brand-sageLight/80 px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30 no-print">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="toggleMobileSidebar(true)" aria-label="Buka sidebar"
+            class="lg:hidden w-9 h-9 rounded-xl bg-brand-cream border border-brand-sageLight text-brand-sageDark flex items-center justify-center">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <h1 id="topbarTitle" class="font-cute text-lg sm:text-xl font-bold text-gray-800 leading-tight">Dashboard Eksekutif</h1>
+            <p id="lastSyncText" class="text-[11px] text-gray-400">Menghubungkan ke Google Sheets...</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="index.html"
+            class="px-3 py-2 bg-brand-cream hover:bg-brand-sageLight/70 border border-brand-sage/30 text-brand-sageDark rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+            <span>←</span>
+            <span class="sm:hidden">Toko</span>
+            <span class="hidden sm:inline">Lihat Toko</span>
+          </a>
+          <button type="button" onclick="refreshOrders()" id="refreshBtn" title="Muat Ulang Data dari Google Sheets"
+            class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+            <i id="refreshIcon" class="fa-solid fa-arrows-rotate"></i>
+            <span class="hidden sm:inline">Muat Ulang</span>
+          </button>
+          <button type="button" onclick="handleLogout()" title="Keluar dari Sesi Admin"
+            class="px-3 py-2 bg-gray-100 hover:bg-red-50 text-gray-600 hover:text-red-600 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            <span class="hidden sm:inline">Keluar</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Konten Halaman -->
+      <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+        <!-- Indikator Loading Awal -->
+        <div id="loadingBanner" class="bg-white border border-brand-sageLight rounded-2xl p-4 flex items-center gap-3 text-xs text-brand-sageDark font-semibold shadow-sm no-print">
+          <i class="fa-solid fa-circle-notch fa-spin text-base"></i>
+          <span>Memuat data transaksi terbaru dari Google Sheets...</span>
+        </div>
+
+        <!-- ===================== [04] TAB 1: DASHBOARD (4 KPI, GRAFIK TREN & PANEL EFISIENSI) ===================== -->
+        <section id="view-dashboard" class="space-y-6">
+
+          <!-- 4 Kartu KPI (Ikon Kotak Pastel di Kiri) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- 1. Total Pesanan -->
+            <div class="print-card bg-white p-5 rounded-3xl border border-brand-sageLight/90 shadow-sm flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-brand-butter text-amber-800 flex items-center justify-center text-lg shrink-0">
+                <i class="fa-solid fa-receipt"></i>
+              </div>
+              <div class="min-w-0">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Total Pesanan</span>
+                <p id="kpiTotalOrders" class="font-cute text-2xl font-bold text-gray-800 mt-0.5">0</p>
+                <p id="kpiPendingOrders" class="text-[11px] font-semibold text-amber-600 mt-1">0 Menunggu Konfirmasi</p>
+              </div>
+            </div>
+
+            <!-- 2. Terjual (250 ml) + sub-teks 1 Liter -->
+            <div class="print-card bg-white p-5 rounded-3xl border border-brand-sageLight/90 shadow-sm flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-brand-sageLight text-brand-sageDark flex items-center justify-center text-lg shrink-0">
+                <i class="fa-solid fa-bottle-water"></i>
+              </div>
+              <div class="min-w-0">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Terjual (250 ml)</span>
+                <p id="kpiQty250" class="font-cute text-2xl font-bold text-brand-sageDark mt-0.5">0 Botol</p>
+                <p id="kpiQty1LSub" class="text-[11px] font-semibold text-gray-500 mt-1">+ 0 Kemasan 1 Liter</p>
+              </div>
+            </div>
+
+            <!-- 3. Omset Kotor + sub-teks Terkonfirmasi -->
+            <div class="print-card bg-white p-5 rounded-3xl border border-brand-sageLight/90 shadow-sm flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg shrink-0">
+                <i class="fa-solid fa-sack-dollar"></i>
+              </div>
+              <div class="min-w-0">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Omset Kotor</span>
+                <p id="kpiGrossRevenue" class="font-cute text-2xl font-bold text-gray-800 mt-0.5">Rp 0</p>
+                <p id="kpiConfirmedRevenue" class="text-[11px] font-semibold text-emerald-600 mt-1 truncate">Terkonfirmasi: Rp 0</p>
+              </div>
+            </div>
+
+            <!-- 4. Best Seller 250 ml -->
+            <div class="print-card bg-white p-5 rounded-3xl border border-brand-sageLight/90 shadow-sm flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-brand-peach/50 text-orange-800 flex items-center justify-center text-lg shrink-0">
+                <i class="fa-solid fa-crown"></i>
+              </div>
+              <div class="min-w-0">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Best Seller 250 ml</span>
+                <p id="kpiTopVariant250" class="font-cute text-lg font-bold text-gray-800 mt-0.5 truncate">-</p>
+                <p id="kpiTopVariant250Qty" class="text-[11px] font-semibold text-brand-sageDark mt-1">0x terjual</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grid 2 Kolom Bawah KPI (8 : 4) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Kiri (8 Kolom): Grafik Tren Pesanan & Omset -->
+            <div class="lg:col-span-8 print-card bg-white rounded-3xl border border-brand-sageLight/90 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h2 class="font-cute text-lg font-bold text-gray-800">Grafik Tren Pesanan & Omset</h2>
+                      <span class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Live Sync Sheets
+                      </span>
+                    </div>
+                    <p id="trendSubtitle" class="text-xs text-gray-400 mt-0.5">Rekap otomatis omset kotor & jumlah pesanan masuk</p>
+                  </div>
+
+                  <div class="inline-flex bg-brand-cream p-1 rounded-xl border border-brand-sageLight no-print">
+                    <button type="button" id="trendBtn-auto" onclick="setTrendMode('auto')"
+                      class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition bg-brand-sageDark text-white">
+                      Otomatis
+                    </button>
+                    <button type="button" id="trendBtn-daily" onclick="setTrendMode('daily')"
+                      class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition text-gray-500 hover:text-gray-800">
+                      Tanggal
+                    </button>
+                    <button type="button" id="trendBtn-monthly" onclick="setTrendMode('monthly')"
+                      class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition text-gray-500 hover:text-gray-800">
+                      Bulan
+                    </button>
+                  </div>
+                </div>
+
+                <div class="relative h-64 sm:h-72 w-full">
+                  <canvas id="trendChartCanvas"></canvas>
+                  <div id="trendChartEmpty" class="hidden absolute inset-0 flex items-center justify-center text-xs text-gray-400 bg-brand-cream/50 rounded-2xl">
+                    Belum ada data pesanan untuk ditampilkan pada grafik.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Ringkasan Bawah Grafik -->
+              <div class="mt-5 pt-4 border-t border-gray-100 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div class="p-3 rounded-2xl bg-brand-cream/80">
+                  <span class="text-[10px] text-gray-400 font-semibold block">Total Pesanan</span>
+                  <span id="barTotalOrders" class="font-cute text-base font-bold text-gray-800">0</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-brand-cream/80">
+                  <span class="text-[10px] text-gray-400 font-semibold block">Omset Kotor</span>
+                  <span id="barGrossRevenue" class="font-cute text-base font-bold text-brand-sageDark">Rp 0</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-brand-cream/80">
+                  <span class="text-[10px] text-gray-400 font-semibold block">Total Diskon</span>
+                  <span id="barTotalDiscount" class="font-cute text-base font-bold text-amber-700">Rp 0</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-brand-cream/80">
+                  <span class="text-[10px] text-gray-400 font-semibold block">Rata-rata Order (AOV)</span>
+                  <span id="barAverageOrder" class="font-cute text-base font-bold text-gray-800">Rp 0</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kanan (4 Kolom): Ringkasan & Efisiensi -->
+            <div class="lg:col-span-4 print-card bg-white rounded-3xl border border-brand-sageLight/90 shadow-sm p-5 sm:p-6 space-y-5">
+              <div>
+                <h2 class="font-cute text-lg font-bold text-gray-800">Ringkasan & Efisiensi</h2>
+                <p class="text-xs text-gray-400 mt-0.5">Konfirmasi bayar, metode & varian favorit</p>
+              </div>
+
+              <!-- Rasio Konfirmasi Bayar -->
+              <div class="p-4 rounded-2xl bg-brand-cream/80 border border-brand-sageLight/70 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold text-gray-700">Rasio Konfirmasi Bayar</span>
+                  <span id="effConfirmPct" class="font-cute text-sm font-bold text-brand-sageDark">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-gray-200/80 rounded-full overflow-hidden">
+                  <div id="effConfirmBar" class="h-full bg-brand-sageDark rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="effConfirmSub" class="text-[11px] text-gray-500">0 dari 0 pesanan Lunas / Dikirim / Selesai</p>
+              </div>
+
+              <!-- Distribusi Metode Bayar -->
+              <div class="space-y-2.5">
+                <p class="text-xs font-bold text-gray-700">Distribusi Metode Bayar</p>
+                <div id="effPaymentList" class="space-y-2 text-xs"></div>
+              </div>
+
+              <!-- Top 3 Best Seller 250 ml + Ringkasan Kecil 1 Liter -->
+              <div class="pt-3 border-t border-gray-100 space-y-3">
+                <div class="flex items-center justify-between">
+                  <p class="text-xs font-bold text-gray-700">Top 3 Best Seller (250 ml)</p>
+                  <button type="button" onclick="switchTab('reports')" class="text-[11px] font-semibold text-brand-sageDark hover:underline no-print">Detail →</button>
+                </div>
+                <div id="effTopVariants250List" class="space-y-2 text-xs"></div>
+
+                <div class="p-3 rounded-2xl bg-brand-butter/70 border border-amber-200/70 flex items-center justify-between text-xs">
+                  <span class="font-semibold text-amber-900 flex items-center gap-1.5">
+                    <i class="fa-solid fa-jug-detergent text-amber-700"></i>
+                    <span>Susu Original 1 Liter</span>
+                  </span>
+                  <span id="eff1LSummaryBadge" class="font-cute font-bold text-amber-900">0 Kemasan</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ===================== [05] TAB 2: DAFTAR PESANAN (CARI, FILTER, TABEL & CATATAN) ===================== -->
+        <section id="view-orders" class="hidden space-y-6">
+          <div class="print-card bg-white rounded-3xl border border-brand-sageLight/90 shadow-sm overflow-hidden">
+            <div class="px-4 sm:px-6 py-5 border-b border-gray-100 space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 class="font-cute text-lg font-bold text-gray-800">Daftar Pesanan Pelanggan</h2>
+                  <p class="text-xs text-gray-400">Perubahan status langsung tersimpan ke Google Sheets</p>
+                </div>
+                <button type="button" onclick="exportOrdersToCSV()"
+                  class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold flex items-center gap-2 shadow-sm transition no-print">
+                  <i class="fa-solid fa-file-csv"></i>
+                  <span>Ekspor CSV</span>
+                </button>
+              </div>
+
+              <div class="flex flex-col gap-2.5 no-print">
+                <div class="flex flex-wrap items-center justify-between gap-2.5">
+                  <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 min-w-[240px] max-w-2xl">
+                    <div class="relative flex-1">
+                      <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-2.5 text-gray-400 text-xs"></i>
+                      <input type="text" id="orderSearchInput" oninput="renderOrdersTable()"
+                        placeholder="Cari ID Order, Nama, No. WA, Catatan, atau Tanggal..."
+                        aria-label="Cari pesanan"
+                        class="w-full pl-9 pr-3 py-2 bg-brand-cream/70 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-brand-sage">
+                    </div>
+                    <select id="orderStatusFilter" onchange="renderOrdersTable()" aria-label="Filter status pesanan"
+                      class="px-3.5 py-2 bg-brand-cream/70 border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 focus:outline-none focus:border-brand-sage">
+                      <option value="ALL">Semua Status</option>
+                      <option value="Menunggu Konfirmasi">Menunggu Konfirmasi</option>
+                      <option value="Lunas">Lunas</option>
+                      <option value="Dikirim">Dikirim</option>
+                      <option value="Selesai">Selesai</option>
+                    </select>
+                  </div>
+                  <span id="filteredCountText" class="text-xs font-semibold text-gray-500">0 pesanan</span>
+                </div>
+
+                <!-- Bar Filter Tanggal, Bulan, Tahun & Tombol Reset -->
+                <div class="flex flex-wrap items-center gap-2">
+                  <input type="date" id="filterDate" onchange="handleDateFilterChange()" aria-label="Filter tanggal spesifik"
+                    class="px-3 py-1.5 bg-brand-cream/70 border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 focus:outline-none focus:border-brand-sage">
+
+                  <select id="filterMonth" onchange="handleMonthYearFilterChange()" aria-label="Filter bulan"
+                    class="px-3 py-1.5 bg-brand-cream/70 border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 focus:outline-none focus:border-brand-sage">
+                    <option value="">Semua Bulan</option>
+                    <option value="1">Januari</option>
+                    <option value="2">Februari</option>
+                    <option value="3">Maret</option>
+                    <option value="4">April</option>
+                    <option value="5">Mei</option>
+                    <option value="6">Juni</option>
+                    <option value="7">Juli</option>
+                    <option value="8">Agustus</option>
+                    <option value="9">September</option>
+                    <option value="10">Oktober</option>
+                    <option value="11">November</option>
+                    <option value="12">Desember</option>
+                  </select>
+
+                  <select id="filterYear" onchange="handleMonthYearFilterChange()" aria-label="Filter tahun"
+                    class="px-3 py-1.5 bg-brand-cream/70 border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 focus:outline-none focus:border-brand-sage">
+                    <option value="">Semua Tahun</option>
+                  </select>
+
+                  <button type="button" onclick="resetOrderFilters()"
+                    class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-800 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-rotate-left text-[11px]"></i>
+                    <span>Reset Filter</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-brand-cream text-gray-500 font-semibold border-b border-gray-100">
+                  <tr>
+                    <th class="p-3.5">ID Order & Waktu</th>
+                    <th class="p-3.5">Nama & Kontak WA</th>
+                    <th class="p-3.5">Alamat Pengiriman</th>
+                    <th class="p-3.5">Item Pesanan</th>
+                    <th class="p-3.5">Catatan</th>
+                    <th class="p-3.5">Metode Bayar</th>
+                    <th class="p-3.5 text-right">Total Bayar</th>
+                    <th class="p-3.5">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="ordersTableBody" class="divide-y divide-gray-100">
+                  <!-- Dirender menggunakan DOM API (textContent) agar aman dari XSS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== [06] TAB 3: LAPORAN & PRODUK (RANKING 250ML, RINGKASAN 1L & HPP) ===================== -->
+        <section id="view-reports" class="hidden space-y-6">
+          <!-- Header Aksi Laporan -->
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-brand-sageLight/90 shadow-sm print-card">
+            <div>
+              <h2 class="font-cute text-lg font-bold text-gray-800">Laporan Produk & Kalkulator Laba</h2>
+              <p class="text-xs text-gray-400">Analisis terpisah varian botol 250 ml vs kemasan keluarga 1 Liter</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <button type="button" onclick="exportOrdersToCSV()"
+                class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold flex items-center gap-2 shadow-sm transition">
+                <i class="fa-solid fa-file-csv"></i>
+                <span>Ekspor CSV</span>
+              </button>
+              <button type="button" onclick="window.print()"
+                class="px-4 py-2.5 bg-brand-sageDark hover:bg-brand-charcoal text-white rounded-xl text-xs font-semibold flex items-center gap-2 shadow-sm transition">
+                <i class="fa-solid fa-print"></i>
+                <span>Cetak Laporan</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Kiri (7 Kolom): Grafik Best Seller 250 ml + Kartu Terpisah 1 Liter -->
+            <div class="lg:col-span-7 space-y-6">
+              <!-- Grafik Best Seller Varian 250 ml -->
+              <div class="print-card bg-white p-6 rounded-3xl border border-brand-sageLight/90 shadow-sm space-y-5">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 class="font-cute text-base font-bold text-gray-800">Best Seller Varian Botol 250 ml</h3>
+                    <p class="text-xs text-gray-400">Khusus penjualan botol reguler 250 ml (tidak digabung 1 Liter)</p>
+                  </div>
+                  <span id="repTotal250Badge" class="px-3 py-1 rounded-full bg-brand-sageLight text-brand-sageDark text-xs font-bold">0 Botol</span>
+                </div>
+
+                <div class="relative h-60 w-full">
+                  <canvas id="variant250ChartCanvas"></canvas>
+                  <div id="variant250ChartEmpty" class="hidden absolute inset-0 flex items-center justify-center text-xs text-gray-400 bg-brand-cream/50 rounded-2xl">
+                    Belum ada penjualan varian botol 250 ml.
+                  </div>
+                </div>
+
+                <div id="variant250RankingList" class="pt-3 border-t border-gray-100 space-y-2 text-xs"></div>
+              </div>
+
+              <!-- Kartu Terpisah: Penjualan Susu Original 1 Liter -->
+              <div class="print-card bg-gradient-to-br from-brand-butter/80 via-white to-brand-sageLight/40 p-6 rounded-3xl border border-amber-200/80 shadow-sm">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                  <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-brand-sageDark text-white flex items-center justify-center text-xl shadow-sm shrink-0">
+                      <i class="fa-solid fa-cow"></i>
+                    </div>
+                    <div>
+                      <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-900 bg-amber-100 px-2 py-0.5 rounded-md">KEMASAN KELUARGA</span>
+                      <h3 class="font-cute text-lg font-bold text-gray-800 mt-1">Penjualan Susu Original 1 Liter</h3>
+                      <p class="text-xs text-gray-500">Dihitung terpisah dari varian botol 250 ml</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5 text-xs">
+                  <div class="p-3.5 rounded-2xl bg-white/90 border border-amber-200/60">
+                    <span class="text-[10px] text-gray-400 font-semibold block">Jumlah Terjual</span>
+                    <span id="rep1LTotalQty" class="font-cute text-lg font-bold text-brand-sageDark">0 Kemasan</span>
+                  </div>
+                  <div class="p-3.5 rounded-2xl bg-white/90 border border-amber-200/60">
+                    <span class="text-[10px] text-gray-400 font-semibold block">Frekuensi Order</span>
+                    <span id="rep1LOrderCount" class="font-cute text-lg font-bold text-gray-800">0 Pesanan</span>
+                  </div>
+                  <div class="p-3.5 rounded-2xl bg-white/90 border border-amber-200/60">
+                    <span class="text-[10px] text-gray-400 font-semibold block">Estimasi Omset Kotor</span>
+                    <span id="rep1LEstRevenue" class="font-cute text-lg font-bold text-amber-900">Rp 0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kanan (5 Kolom): Ringkasan Keuangan & 2 Input HPP -->
+            <div class="lg:col-span-5 print-card bg-white p-6 rounded-3xl border border-brand-sageLight/90 shadow-sm space-y-5 h-fit">
+              <div>
+                <h3 class="font-cute text-base font-bold text-gray-800">Ringkasan Keuangan & Estimasi Laba</h3>
+                <p class="text-xs text-gray-400">Simulasi HPP terpisah untuk botol 250 ml dan kemasan 1 Liter</p>
+              </div>
+
+              <div class="space-y-2.5 text-xs">
+                <div class="flex items-center justify-between p-3 rounded-2xl bg-brand-cream/80">
+                  <span class="text-gray-600 font-medium">Omset Kotor (Subtotal)</span>
+                  <span id="repGrossRevenue" class="font-bold text-gray-800">Rp 0</span>
+                </div>
+                <div class="flex items-center justify-between p-3 rounded-2xl bg-brand-cream/80">
+                  <span class="text-gray-600 font-medium">− Total Diskon Promo</span>
+                  <span id="repTotalDiscount" class="font-bold text-amber-700">-Rp 0</span>
+                </div>
+                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-brand-sageLight/60 border border-brand-sage/30">
+                  <span class="font-bold text-brand-sageDark">= Omset Bersih</span>
+                  <span id="repNetRevenue" class="font-cute text-base font-bold text-brand-sageDark">Rp 0</span>
+                </div>
+              </div>
+
+              <!-- 2 Input HPP Opsional (250 ml & 1 Liter) -->
+              <div class="pt-4 border-t border-gray-100 space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+                  <div>
+                    <label for="hpp250Input" class="block text-xs font-bold text-gray-700 mb-1">
+                      Modal/HPP per Botol 250 ml (Rp)
+                    </label>
+                    <div class="relative">
+                      <span class="absolute left-3.5 top-2 text-xs font-bold text-gray-400">Rp</span>
+                      <input type="number" id="hpp250Input" min="0" step="100" placeholder="0"
+                        oninput="handleHppChange()"
+                        class="w-full pl-9 pr-3 py-2 bg-brand-cream/70 border border-gray-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-brand-sage">
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="hpp1LInput" class="block text-xs font-bold text-gray-700 mb-1">
+                      Modal/HPP per Kemasan 1 Liter (Rp)
+                    </label>
+                    <div class="relative">
+                      <span class="absolute left-3.5 top-2 text-xs font-bold text-gray-400">Rp</span>
+                      <input type="number" id="hpp1LInput" min="0" step="500" placeholder="0"
+                        oninput="handleHppChange()"
+                        class="w-full pl-9 pr-3 py-2 bg-brand-cream/70 border border-gray-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-brand-sage">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-gray-50 border border-gray-100 space-y-1 text-[11px] text-gray-600">
+                  <div class="flex justify-between">
+                    <span id="repHpp250Label">Modal 250 ml (0 botol)</span>
+                    <span id="repHpp250Total" class="font-semibold">-Rp 0</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span id="repHpp1LLabel">Modal 1 Liter (0 kemasan)</span>
+                    <span id="repHpp1LTotal" class="font-semibold">-Rp 0</span>
+                  </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-brand-butter/85 border border-amber-200 flex items-center justify-between">
+                  <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900 block">Estimasi Laba Bersih</span>
+                    <span id="repProfitMargin" class="text-[11px] text-amber-800 font-medium">Margin: 100%</span>
+                  </div>
+                  <span id="repEstimatedProfit" class="font-cute text-xl font-bold text-gray-900">Rp 0</span>
+                </div>
+
+                <p id="hppZeroNote" class="text-[11px] text-gray-400 italic leading-relaxed">
+                  * Sebagian atau seluruh input HPP masih Rp 0. Isi estimasi modal 250 ml dan 1 Liter di atas untuk menghitung laba bersih sesungguhnya.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="adminToast" role="status" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-full bg-brand-charcoal text-white text-xs font-medium shadow-2xl flex items-center gap-2 no-print">
+    <span id="adminToastText"></span>
+  </div>
+
+  <!-- ===================== [07] LOGIKA JAVASCRIPT (GOOGLE SHEETS, PARSER 250ML/1L, CHART & CSV) ===================== -->
+  <script>
+    const SHEETS_API_URL = 'https://script.google.com/macros/s/AKfycbz45jy-RL2fyfTbFftt4QO759n83nyyd30wYBrqLxwxRbBCODxJrUDyfQlTWWNJZ7gsyA/exec';
+    const ORDER_STATUSES = ['Menunggu Konfirmasi', 'Lunas', 'Dikirim', 'Selesai'];
+    const CONFIRMED_STATUSES = ['Lunas', 'Dikirim', 'Selesai'];
+    const SESSION_PIN_KEY = 'gp_admin_pin_session';
+    const SESSION_CACHE_KEY = 'gp_admin_orders_cache';
+    const HPP_250_KEY = 'gp_admin_hpp_250_v1';
+    const HPP_1L_KEY = 'gp_admin_hpp_1l_v1';
+    const DEFAULT_PRICE_1L = 30000;
+
+    let currentAdminPin = sessionStorage.getItem(SESSION_PIN_KEY) || '';
+    let currentOrders = [];
+    let activeTab = 'dashboard';
+    let trendMode = 'auto';
+    let trendChartInstance = null;
+    let variant250ChartInstance = null;
+    let adminToastTimer = null;
+
+    // Bersihkan karakter khusus HTML agar aman dari XSS
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Format angka menjadi mata uang Rupiah
+    function rupiah(n) {
+      return 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
+    }
+
+    // Tampilkan pesan toast singkat di bagian bawah layar
+    function showAdminToast(msg, isError = false) {
+      const toast = document.getElementById('adminToast');
+      const text = document.getElementById('adminToastText');
+      text.textContent = msg;
+      toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full text-white text-xs font-medium shadow-2xl flex items-center gap-2 no-print ${
+        isError ? 'bg-red-600' : 'bg-brand-charcoal'
+      }`;
+      clearTimeout(adminToastTimer);
+      adminToastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    // Buka atau tutup drawer sidebar pada tampilan HP
+    function toggleMobileSidebar(open) {
+      const sidebar = document.getElementById('adminSidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (open) {
+        backdrop.classList.remove('hidden');
+        sidebar.classList.remove('-translate-x-full');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    // Ganti tab konten yang aktif (Dashboard, Daftar Pesanan, Laporan & Produk)
+    function switchTab(tabId) {
+      activeTab = tabId;
+      const titles = {
+        dashboard: 'Dashboard Eksekutif',
+        orders: 'Daftar Pesanan Pelanggan',
+        reports: 'Laporan Produk & Keuangan'
+      };
+      document.getElementById('topbarTitle').textContent = titles[tabId] || 'Dashboard Eksekutif';
+
+      ['dashboard', 'orders', 'reports'].forEach(id => {
+        const view = document.getElementById('view-' + id);
+        const btn = document.getElementById('navBtn-' + id);
+        const isActive = id === tabId;
+        if (view) view.classList.toggle('hidden', !isActive);
+        if (btn) {
+          btn.className = isActive
+            ? 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition bg-brand-sageDark text-white shadow-md shadow-brand-sageDark/20'
+            : 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition text-gray-600 hover:bg-brand-sageLight/60 hover:text-brand-sageDark';
+        }
+      });
+
+      toggleMobileSidebar(false);
+      if (tabId === 'dashboard' && trendChartInstance) trendChartInstance.resize();
+      if (tabId === 'reports' && variant250ChartInstance) variant250ChartInstance.resize();
+    }
+
+    // Ganti mode pengelompokan grafik tren (Otomatis, Per Tanggal, Per Bulan)
+    function setTrendMode(mode) {
+      trendMode = mode;
+      ['auto', 'daily', 'monthly'].forEach(m => {
+        const btn = document.getElementById('trendBtn-' + m);
+        if (!btn) return;
+        btn.className = m === mode
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold transition bg-brand-sageDark text-white'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-bold transition text-gray-500 hover:text-gray-800';
+      });
+      renderTrendChart(currentOrders);
+    }
+
+    // Hapus sesi PIN admin dan kembali ke halaman login admin.html
+    function handleLogout() {
+      sessionStorage.removeItem(SESSION_PIN_KEY);
+      sessionStorage.removeItem(SESSION_CACHE_KEY);
+      window.location.replace('admin.html');
+    }
+
+    // Konversi nilai angka atau teks Rupiah dari Sheets ke bilangan bulat
+    function parseAmount(val) {
+      if (typeof val === 'number') return Math.round(val);
+      if (typeof val !== 'string') return 0;
+      const trimmed = val.trim();
+      if (!trimmed) return 0;
+      if (/^-?\d+(\.\d+)?$/.test(trimmed)) return Math.round(Number(trimmed));
+      const withoutDecimal = trimmed.split(',')[0];
+      return parseInt(withoutDecimal.replace(/[^\d-]/g, ''), 10) || 0;
+    }
+
+    // Deteksi apakah nama item termasuk kemasan Susu Original 1 Liter
+    function isOneLiterVariant(nameStr) {
+      return /\b1\s*(?:liter|l)\b/i.test(String(nameStr || ''));
+    }
+
+    // Format tampilan waktu pesanan
+    function formatDateDisplay(rawDate) {
+      if (!rawDate) return '';
+      const d = new Date(rawDate);
+      if (isNaN(d.getTime())) return String(rawDate);
+      return d.toLocaleString('id-ID', {
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    // Ekstrak komponen tanggal WIB { year, month (1-12), day, ymd } dari ISO UTC, teks Indonesia, atau ID GP-YYYYMMDD-XXXX
+    function extractOrderDateParts(order) {
+      const buildParts = (y, m, d) => ({
+        year: y,
+        month: m,
+        day: d,
+        ymd: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+      });
+
+      const rawTs = String(order.timestamp || '').trim();
+      if (rawTs) {
+        const ymdMatch = rawTs.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (ymdMatch) {
+          return buildParts(Number(ymdMatch[1]), Number(ymdMatch[2]), Number(ymdMatch[3]));
+        }
+
+        const indoMonths = { jan: 1, feb: 2, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, agu: 8, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
+        const indoMatch = rawTs.match(/(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})/);
+        if (indoMatch) {
+          const monNum = indoMonths[indoMatch[2].slice(0, 3).toLowerCase()];
+          if (monNum) {
+            return buildParts(Number(indoMatch[3]), monNum, Number(indoMatch[1]));
+          }
+        }
+
+        const parsedDate = new Date(rawTs);
+        if (!isNaN(parsedDate.getTime())) {
+          const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Asia/Jakarta',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+          }).formatToParts(parsedDate);
+          const y = Number(parts.find(p => p.type === 'year')?.value);
+          const m = Number(parts.find(p => p.type === 'month')?.value);
+          const d = Number(parts.find(p => p.type === 'day')?.value);
+          if (y && m && d) return buildParts(y, m, d);
+        }
+      }
+
+      const idMatch = String(order.id || '').match(/^GP-(\d{4})(\d{2})(\d{2})/i);
+      if (idMatch) {
+        return buildParts(Number(idMatch[1]), Number(idMatch[2]), Number(idMatch[3]));
+      }
+
+      return null;
+    }
+
+    // Ekstrak objek Date lokal berdasarkan hasil parsing WIB
+    function extractOrderDate(order) {
+      const p = extractOrderDateParts(order);
+      return p ? new Date(p.year, p.month - 1, p.day) : null;
+    }
+
+    // Normalisasi baris pesanan dari Google Sheets & pisahkan qty250ml vs qty1L
+    function normalizeOrder(raw) {
+      const id = String(
+        raw.id ?? raw.orderId ?? raw.order_id ?? raw['ID Order'] ?? raw['ID Pesanan'] ?? raw['No Order'] ?? raw['ID'] ?? '-'
+      ).trim();
+
+      const timestamp = raw.timestamp ?? raw.date ?? raw.createdAt ?? raw.tanggal ?? raw['Tanggal'] ?? raw['Waktu'] ?? '';
+      const name = String(raw.name ?? raw.customerName ?? raw.nama ?? raw['Nama'] ?? raw['Nama Pelanggan'] ?? raw['Nama Penerima'] ?? raw.order?.name ?? '-');
+      const phone = String(raw.phone ?? raw.whatsapp ?? raw.telepon ?? raw.noHp ?? raw['No WhatsApp'] ?? raw['No. WhatsApp'] ?? raw['Telepon'] ?? raw['HP'] ?? raw.order?.phone ?? '-');
+      const address = String(raw.address ?? raw.alamat ?? raw['Alamat'] ?? raw['Alamat Pengiriman'] ?? raw.order?.address ?? '-');
+      const note = String(raw.note ?? raw.catatan ?? raw['Catatan'] ?? raw['Catatan Pembeli'] ?? raw['Note'] ?? raw.order?.note ?? '').trim();
+      const payment = String(raw.payment ?? raw.paymentMethod ?? raw.metodeBayar ?? raw['Metode Bayar'] ?? raw['Pembayaran'] ?? raw.order?.payment ?? '-');
+      const status = String(raw.status ?? raw['Status'] ?? 'Menunggu Konfirmasi').trim() || 'Menunggu Konfirmasi';
+
+      const total = parseAmount(raw.total ?? raw.grandTotal ?? raw.totalBayar ?? raw['Total Bayar'] ?? raw['Total'] ?? raw.totals?.total ?? 0);
+      const discount = parseAmount(raw.discount ?? raw.diskon ?? raw['Diskon'] ?? raw.totals?.discount ?? 0);
+      const rawSubtotal = parseAmount(raw.subtotal ?? raw['Subtotal'] ?? raw.totals?.subtotal ?? 0);
+      const subtotal = rawSubtotal > 0 ? rawSubtotal : (total + discount);
+
+      let rawItems = raw.items ?? raw.itemsJson ?? raw.itemsText ?? raw.itemsSummary ?? raw.rincian ?? raw['Item Pesanan'] ?? raw['Detail Pesanan'] ?? raw['Items'] ?? raw['Rincian Varian & Kemanisan'] ?? raw['Pesanan'] ?? '';
+      if (typeof rawItems === 'string' && rawItems.trim().startsWith('[')) {
+        try { rawItems = JSON.parse(rawItems); } catch (e) { /* biarkan string */ }
+      }
+
+      let itemsText = '';
+      let qty250ml = 0;
+      let qty1L = 0;
+      let estRev1L = 0;
+      const variants250 = [];
+
+      const recordItem = (itemName, q, unitPriceOpt) => {
+        const cleanName = String(itemName || 'Produk').trim();
+        if (isOneLiterVariant(cleanName)) {
+          qty1L += q;
+          estRev1L += q * (unitPriceOpt > 0 ? unitPriceOpt : DEFAULT_PRICE_1L);
+        } else {
+          qty250ml += q;
+          if (cleanName) variants250.push({ name: cleanName, qty: q });
+        }
+      };
+
+      if (Array.isArray(rawItems)) {
+        const parts = [];
+        rawItems.forEach(it => {
+          if (typeof it === 'string') {
+            parts.push(it);
+            return;
+          }
+          const itemName = String(it.name || 'Produk');
+          const q = parseAmount(it.quantity ?? it.qty ?? 1) || 1;
+          const uPrice = parseAmount(it.unitPrice ?? 0);
+          recordItem(itemName, q, uPrice);
+          const opts = [it.sugar, it.temp].filter(Boolean).join(', ');
+          parts.push(`${itemName} x${q}${opts ? ' (' + opts + ')' : ''}`);
+        });
+        itemsText = parts.join('; ');
+      } else {
+        itemsText = String(rawItems || '-');
+        itemsText.split(/[;\n]+/).forEach(seg => {
+          const cleanSeg = seg.trim();
+          if (!cleanSeg) return;
+          const match = cleanSeg.match(/^(.+?)\s*(?:x(\d+)|\((\d+)x\))/i);
+          if (match) {
+            const vName = match[1].replace(/\([^)]*\)/g, '').trim();
+            const vQty = parseInt(match[2] || match[3], 10) || 1;
+            recordItem(vName, vQty, 0);
+          }
+        });
+      }
+
+      // Fallback jika format teks lama tidak memiliki pola "xN", gunakan kolom qty
+      const explicitQty = parseAmount(raw.qty ?? raw.itemCount ?? raw.totalBottles ?? raw['Qty'] ?? raw['Qty (Botol)'] ?? raw['Jumlah Botol'] ?? raw.totals?.itemCount ?? 0);
+      if (qty250ml === 0 && qty1L === 0 && explicitQty > 0) {
+        if (isOneLiterVariant(itemsText)) {
+          qty1L = explicitQty;
+          estRev1L = explicitQty * DEFAULT_PRICE_1L;
+        } else {
+          qty250ml = explicitQty;
+        }
+      }
+
+      return {
+        id, timestamp, name, phone, address, note, payment, status,
+        subtotal, discount, total,
+        qty250ml, qty1L, estRev1L, itemsText, variants250
+      };
+    }
+
+    // Parse payload JSON dari Google Sheets menjadi array order terstandarisasi
+    function parseOrdersPayload(data) {
+      if (data && (data.ok === false || data.success === false || data.status === 'error' || data.error)) {
+        const err = new Error(data.error || data.message || 'PIN Keamanan tidak valid!');
+        err.isAuthError = true;
+        throw err;
+      }
+      const rawList = Array.isArray(data) ? data : (data.orders || data.data || data.rows || []);
+      if (!Array.isArray(rawList)) {
+        throw new Error('Format data dari Google Sheets tidak dikenali.');
+      }
+      return rawList.map(normalizeOrder);
+    }
+
+    // Ambil data pesanan dari Google Sheets menggunakan PIN aktif
+    async function fetchOrdersFromSheets(pin) {
+      const response = await fetch(`${SHEETS_API_URL}?pin=${encodeURIComponent(pin)}`, {
+        method: 'GET',
+        cache: 'no-store'
+      });
+      if (!response.ok) {
+        throw new Error(`Server mengembalikan status HTTP ${response.status}`);
+      }
+      const data = await response.json();
+      return parseOrdersPayload(data);
+    }
+
+    // Muat ulang data pesanan terbaru saat tombol Muat Ulang diklik
+    async function refreshOrders() {
+      if (!currentAdminPin) {
+        handleLogout();
+        return;
+      }
+      const icon = document.getElementById('refreshIcon');
+      const btn = document.getElementById('refreshBtn');
+      icon.classList.add('fa-spin');
+      btn.disabled = true;
+
+      try {
+        currentOrders = await fetchOrdersFromSheets(currentAdminPin);
+        renderAllViews();
+        document.getElementById('lastSyncText').textContent = 'Sinkron terakhir: ' + new Date().toLocaleTimeString('id-ID') + ' WIB';
+        showAdminToast('Data pesanan berhasil diperbarui');
+      } catch (err) {
+        if (err.isAuthError) {
+          handleLogout();
+          return;
+        }
+        showAdminToast(err.message || 'Gagal memuat ulang data', true);
+      } finally {
+        icon.classList.remove('fa-spin');
+        btn.disabled = false;
+      }
+    }
+
+    // Tentukan warna badge dropdown sesuai status pesanan
+    function statusSelectClasses(status) {
+      switch (status) {
+        case 'Lunas':
+          return 'bg-blue-50 text-blue-700 border-blue-200';
+        case 'Dikirim':
+          return 'bg-purple-50 text-purple-700 border-purple-200';
+        case 'Selesai':
+          return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        default:
+          return 'bg-amber-50 text-amber-800 border-amber-200';
+      }
+    }
+
+    // Kirim pembaruan status pesanan ke Google Sheets via POST
+    async function updateOrderStatus(order, selectEl) {
+      const previousStatus = order.status;
+      const newStatus = selectEl.value;
+      if (newStatus === previousStatus) return;
+
+      selectEl.disabled = true;
+
+      try {
+        const res = await fetch(SHEETS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'updateStatus',
+            pin: currentAdminPin,
+            id: order.id,
+            status: newStatus
+          })
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        let resData = null;
+        const text = await res.text();
+        if (text) {
+          try { resData = JSON.parse(text); } catch (e) { /* respons teks biasa dianggap sukses */ }
+        }
+        if (resData && (resData.ok === false || resData.success === false || resData.status === 'error' || resData.error)) {
+          throw new Error(resData.error || resData.message || 'Gagal memperbarui status');
+        }
+
+        order.status = newStatus;
+        selectEl.className = `px-2.5 py-1.5 rounded-xl border text-xs font-bold focus:outline-none cursor-pointer transition ${statusSelectClasses(newStatus)}`;
+        renderAllViews();
+        showAdminToast(`Status ${order.id} diubah ke "${newStatus}"`);
+      } catch (err) {
+        selectEl.value = previousStatus;
+        showAdminToast(`Gagal ubah status: ${err.message}`, true);
+      } finally {
+        selectEl.disabled = false;
+      }
+    }
+
+    // Buat link pintasan WhatsApp ke nomor pelanggan (awalan 0 diubah ke 62)
+    function buildCustomerWaUrl(phone, name, orderId) {
+      const digits = String(phone || '').replace(/\D/g, '');
+      if (digits.length < 8) return null;
+      let normalized = digits;
+      if (normalized.startsWith('0')) {
+        normalized = '62' + normalized.slice(1);
+      } else if (normalized.startsWith('8')) {
+        normalized = '62' + normalized;
+      }
+      const greeting = `Halo Kak ${name || ''}, kami dari Admin Gelas Pagi ingin mengonfirmasi pesanan dengan ID *${orderId}*.`;
+      return `https://wa.me/${normalized}?text=${encodeURIComponent(greeting)}`;
+    }
+
+    // Render daftar progress bar proporsional menggunakan DOM API (textContent)
+    function renderProgressList(containerId, items, barColorClass) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.textContent = '';
+
+      if (items.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'text-gray-400 text-[11px] italic';
+        empty.textContent = 'Belum ada data.';
+        container.appendChild(empty);
+        return;
+      }
+
+      items.forEach(item => {
+        const wrap = document.createElement('div');
+        wrap.className = 'space-y-1';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between gap-2';
+        const nameEl = document.createElement('span');
+        nameEl.className = 'text-gray-600 font-medium truncate';
+        nameEl.textContent = item.label;
+        const valEl = document.createElement('span');
+        valEl.className = 'text-gray-800 font-bold whitespace-nowrap';
+        valEl.textContent = item.rightText;
+        header.appendChild(nameEl);
+        header.appendChild(valEl);
+
+        const track = document.createElement('div');
+        track.className = 'w-full h-2 bg-gray-100 rounded-full overflow-hidden';
+        const fill = document.createElement('div');
+        fill.className = `h-full ${barColorClass} rounded-full transition-all duration-500`;
+        fill.style.width = `${Math.min(100, Math.max(0, item.pct))}%`;
+        track.appendChild(fill);
+
+        wrap.appendChild(header);
+        wrap.appendChild(track);
+        container.appendChild(wrap);
+      });
+    }
+
+    // Render Grafik Tren Pesanan & Omset (otomatis pilih per tanggal atau per bulan jika > 14 hari)
+    function renderTrendChart(orders) {
+      const canvas = document.getElementById('trendChartCanvas');
+      const emptyBox = document.getElementById('trendChartEmpty');
+      const subtitle = document.getElementById('trendSubtitle');
+      if (!canvas) return;
+
+      if (!orders || orders.length === 0 || typeof Chart === 'undefined') {
+        if (trendChartInstance) {
+          trendChartInstance.destroy();
+          trendChartInstance = null;
+        }
+        emptyBox.classList.remove('hidden');
+        return;
+      }
+      emptyBox.classList.add('hidden');
+
+      // Cek jumlah tanggal unik bila mode 'auto'
+      let resolvedMode = trendMode;
+      if (trendMode === 'auto') {
+        const distinctDays = new Set();
+        orders.forEach(o => {
+          const d = extractOrderDate(o);
+          if (d) distinctDays.add(`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`);
+        });
+        resolvedMode = distinctDays.size > 14 ? 'monthly' : 'daily';
+      }
+
+      if (subtitle) {
+        subtitle.textContent = resolvedMode === 'monthly'
+          ? 'Dikelompokkan per bulan (omset kotor & jumlah pesanan)'
+          : 'Dikelompokkan per tanggal (omset kotor & jumlah pesanan)';
+      }
+
+      const buckets = new Map();
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+      orders.forEach(o => {
+        const d = extractOrderDate(o);
+        let sortKey = '9999-99-99';
+        let label = 'Lainnya';
+        if (d) {
+          const yyyy = d.getFullYear();
+          const mm = String(d.getMonth() + 1).padStart(2, '0');
+          const dd = String(d.getDate()).padStart(2, '0');
+          if (resolvedMode === 'monthly') {
+            sortKey = `${yyyy}-${mm}`;
+            label = `${monthNames[d.getMonth()]} ${yyyy}`;
+          } else {
+            sortKey = `${yyyy}-${mm}-${dd}`;
+            label = `${d.getDate()} ${monthNames[d.getMonth()]}`;
+          }
+        }
+        if (!buckets.has(sortKey)) {
+          buckets.set(sortKey, { label, revenue: 0, count: 0 });
+        }
+        const b = buckets.get(sortKey);
+        b.revenue += o.subtotal;
+        b.count += 1;
+      });
+
+      const sortedKeys = Array.from(buckets.keys()).sort();
+      const labels = sortedKeys.map(k => buckets.get(k).label);
+      const revenues = sortedKeys.map(k => buckets.get(k).revenue);
+      const counts = sortedKeys.map(k => buckets.get(k).count);
+
+      if (trendChartInstance) trendChartInstance.destroy();
+
+      trendChartInstance = new Chart(canvas.getContext('2d'), {
+        data: {
+          labels,
+          datasets: [
+            {
+              type: 'bar',
+              label: 'Omset Kotor (Rp)',
+              data: revenues,
+              backgroundColor: 'rgba(138, 166, 130, 0.78)',
+              hoverBackgroundColor: '#66805E',
+              borderRadius: 10,
+              maxBarThickness: 38,
+              yAxisID: 'yRevenue',
+              order: 2
+            },
+            {
+              type: 'line',
+              label: 'Jumlah Pesanan',
+              data: counts,
+              borderColor: '#D97706',
+              backgroundColor: '#FFF5D6',
+              borderWidth: 2.5,
+              pointRadius: 4,
+              pointBackgroundColor: '#D97706',
+              tension: 0.35,
+              yAxisID: 'yCount',
+              order: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { boxWidth: 12, usePointStyle: true, font: { family: 'Plus Jakarta Sans', size: 11 } }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: 'Plus Jakarta Sans', size: 11 } }
+            },
+            yRevenue: {
+              type: 'linear',
+              position: 'left',
+              beginAtZero: true,
+              grid: { color: 'rgba(0,0,0,0.04)' },
+              ticks: {
+                font: { family: 'Plus Jakarta Sans', size: 10 },
+                callback: v => 'Rp ' + Number(v).toLocaleString('id-ID')
+              }
+            },
+            yCount: {
+              type: 'linear',
+              position: 'right',
+              beginAtZero: true,
+              grid: { drawOnChartArea: false },
+              ticks: { precision: 0, font: { family: 'Plus Jakarta Sans', size: 10 } }
+            }
+          }
+        }
+      });
+    }
+
+    // Render Grafik & Daftar Ranking khusus Varian Botol 250 ml
+    function renderVariant250Chart(sortedVariants250, totalQty250) {
+      const canvas = document.getElementById('variant250ChartCanvas');
+      const emptyBox = document.getElementById('variant250ChartEmpty');
+      const listWrap = document.getElementById('variant250RankingList');
+      document.getElementById('repTotal250Badge').textContent = `${totalQty250} Botol`;
+      if (!canvas || !listWrap) return;
+
+      listWrap.textContent = '';
+
+      if (sortedVariants250.length === 0) {
+        if (variant250ChartInstance) {
+          variant250ChartInstance.destroy();
+          variant250ChartInstance = null;
+        }
+        emptyBox.classList.remove('hidden');
+        const p = document.createElement('p');
+        p.className = 'text-center text-gray-400 py-3';
+        p.textContent = 'Belum ada rincian penjualan botol 250 ml.';
+        listWrap.appendChild(p);
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+
+      sortedVariants250.forEach(([vName, qty], idx) => {
+        const share = totalQty250 > 0 ? Math.round((qty / totalQty250) * 100) : 0;
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between p-2.5 rounded-xl bg-brand-cream/80';
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2.5 min-w-0';
+        const rankBadge = document.createElement('span');
+        rankBadge.className = 'w-5 h-5 rounded-full bg-brand-sageLight text-brand-sageDark font-bold text-[10px] flex items-center justify-center shrink-0';
+        rankBadge.textContent = String(idx + 1);
+        const title = document.createElement('span');
+        title.className = 'font-semibold text-gray-800 truncate';
+        title.textContent = vName;
+        left.appendChild(rankBadge);
+        left.appendChild(title);
+
+        const right = document.createElement('span');
+        right.className = 'font-bold text-brand-sageDark whitespace-nowrap ml-2';
+        right.textContent = `${qty} Botol (${share}%)`;
+
+        row.appendChild(left);
+        row.appendChild(right);
+        listWrap.appendChild(row);
+      });
+
+      if (typeof Chart === 'undefined') return;
+      if (variant250ChartInstance) variant250ChartInstance.destroy();
+
+      const palette = ['#66805E', '#8AA682', '#A3C19A', '#E6B89C', '#D4A373', '#9CA3AF'];
+      variant250ChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: sortedVariants250.map(([name]) => name),
+          datasets: [{
+            label: 'Terjual (Botol 250 ml)',
+            data: sortedVariants250.map(([, count]) => count),
+            backgroundColor: sortedVariants250.map((_, i) => palette[i % palette.length]),
+            borderRadius: 10,
+            maxBarThickness: 28
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, ticks: { precision: 0, font: { family: 'Plus Jakarta Sans', size: 11 } } },
+            y: { grid: { display: false }, ticks: { font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' } } }
+          }
+        }
+      });
+    }
+
+    // Muat & simpan 2 input HPP (250 ml dan 1 Liter) dari localStorage
+    function loadSavedHppInputs() {
+      try {
+        const s250 = localStorage.getItem(HPP_250_KEY);
+        const s1l = localStorage.getItem(HPP_1L_KEY);
+        if (s250 !== null) document.getElementById('hpp250Input').value = s250;
+        if (s1l !== null) document.getElementById('hpp1LInput').value = s1l;
+      } catch (e) { /* abaikan jika storage diblokir */ }
+    }
+
+    function handleHppChange() {
+      const val250 = Math.max(0, parseInt(document.getElementById('hpp250Input')?.value, 10) || 0);
+      const val1L = Math.max(0, parseInt(document.getElementById('hpp1LInput')?.value, 10) || 0);
+      try {
+        localStorage.setItem(HPP_250_KEY, val250 > 0 ? String(val250) : '');
+        localStorage.setItem(HPP_1L_KEY, val1L > 0 ? String(val1L) : '');
+      } catch (e) { /* abaikan */ }
+      updateFinancialCalculator();
+    }
+
+    // Hitung ulang Ringkasan Keuangan & Estimasi Laba Bersih dari 2 input HPP
+    function updateFinancialCalculator() {
+      let grossRevenue = 0;
+      let totalDiscount = 0;
+      let netRevenue = 0;
+      let totalQty250 = 0;
+      let totalQty1L = 0;
+
+      currentOrders.forEach(o => {
+        grossRevenue += o.subtotal;
+        totalDiscount += o.discount;
+        netRevenue += o.total;
+        totalQty250 += o.qty250ml;
+        totalQty1L += o.qty1L;
+      });
+
+      const hpp250 = Math.max(0, parseInt(document.getElementById('hpp250Input')?.value, 10) || 0);
+      const hpp1L = Math.max(0, parseInt(document.getElementById('hpp1LInput')?.value, 10) || 0);
+
+      const cost250 = totalQty250 * hpp250;
+      const cost1L = totalQty1L * hpp1L;
+      const totalCost = cost250 + cost1L;
+      const estProfit = netRevenue - totalCost;
+      const marginPct = netRevenue > 0 ? Math.round((estProfit / netRevenue) * 100) : 0;
+
+      document.getElementById('repGrossRevenue').textContent = rupiah(grossRevenue);
+      document.getElementById('repTotalDiscount').textContent = '-' + rupiah(totalDiscount);
+      document.getElementById('repNetRevenue').textContent = rupiah(netRevenue);
+
+      document.getElementById('repHpp250Label').textContent = `Modal 250 ml (${totalQty250} botol × ${rupiah(hpp250)})`;
+      document.getElementById('repHpp250Total').textContent = '-' + rupiah(cost250);
+      document.getElementById('repHpp1LLabel').textContent = `Modal 1 Liter (${totalQty1L} kemasan × ${rupiah(hpp1L)})`;
+      document.getElementById('repHpp1LTotal').textContent = '-' + rupiah(cost1L);
+
+      document.getElementById('repEstimatedProfit').textContent = rupiah(estProfit);
+      document.getElementById('repProfitMargin').textContent = `Margin Laba: ${marginPct}% dari Omset Bersih`;
+
+      const isAnyRequiredHppZero = (hpp250 === 0 && hpp1L === 0) || (totalQty250 > 0 && hpp250 === 0) || (totalQty1L > 0 && hpp1L === 0);
+      document.getElementById('hppZeroNote').classList.toggle('hidden', !isAnyRequiredHppZero);
+    }
+
+    // Isi dropdown filterTahun secara dinamis dari tahun unik pesanan + tahun berjalan
+    function populateYearFilterOptions() {
+      const yearSelect = document.getElementById('filterYear');
+      if (!yearSelect) return;
+      const previousVal = yearSelect.value;
+
+      const yearsSet = new Set([new Date().getFullYear()]);
+      currentOrders.forEach(o => {
+        const p = extractOrderDateParts(o);
+        if (p && p.year) yearsSet.add(p.year);
+      });
+
+      const sortedYears = Array.from(yearsSet).sort((a, b) => b - a);
+      yearSelect.textContent = '';
+
+      const allOpt = document.createElement('option');
+      allOpt.value = '';
+      allOpt.textContent = 'Semua Tahun';
+      yearSelect.appendChild(allOpt);
+
+      sortedYears.forEach(yr => {
+        const opt = document.createElement('option');
+        opt.value = String(yr);
+        opt.textContent = String(yr);
+        if (String(yr) === previousVal) opt.selected = true;
+        yearSelect.appendChild(opt);
+      });
+    }
+
+    // Saat tanggal spesifik dipilih, kosongkan filter bulan & tahun agar tidak bentrok
+    function handleDateFilterChange() {
+      const dateVal = document.getElementById('filterDate')?.value || '';
+      if (dateVal) {
+        document.getElementById('filterMonth').value = '';
+        document.getElementById('filterYear').value = '';
+      }
+      renderOrdersTable();
+    }
+
+    // Saat bulan atau tahun dipilih, kosongkan input tanggal spesifik lalu filter tabel
+    function handleMonthYearFilterChange() {
+      const monthVal = document.getElementById('filterMonth')?.value || '';
+      const yearVal = document.getElementById('filterYear')?.value || '';
+      if (monthVal || yearVal) {
+        document.getElementById('filterDate').value = '';
+      }
+      renderOrdersTable();
+    }
+
+    // Kosongkan seluruh filter pencarian, status, tanggal, bulan, dan tahun sekaligus
+    function resetOrderFilters() {
+      document.getElementById('orderSearchInput').value = '';
+      document.getElementById('orderStatusFilter').value = 'ALL';
+      document.getElementById('filterDate').value = '';
+      document.getElementById('filterMonth').value = '';
+      document.getElementById('filterYear').value = '';
+      renderOrdersTable();
+    }
+
+    // Render baris tabel pesanan beserta pencarian, filter status/tanggal/bulan/tahun, dan kolom Catatan (aman dari XSS)
+    function renderOrdersTable() {
+      const totalOrders = currentOrders.length;
+      const query = (document.getElementById('orderSearchInput')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('orderStatusFilter')?.value || 'ALL';
+      const dateFilter = document.getElementById('filterDate')?.value || '';
+      const monthFilter = document.getElementById('filterMonth')?.value || '';
+      const yearFilter = document.getElementById('filterYear')?.value || '';
+
+      const filteredOrders = currentOrders.filter(o => {
+        const matchStatus = statusFilter === 'ALL' || o.status === statusFilter;
+        if (!matchStatus) return false;
+
+        if (dateFilter || monthFilter || yearFilter) {
+          const dateParts = extractOrderDateParts(o);
+          if (!dateParts) return false;
+          if (dateFilter) {
+            if (dateParts.ymd !== dateFilter) return false;
+          } else {
+            if (monthFilter && dateParts.month !== Number(monthFilter)) return false;
+            if (yearFilter && dateParts.year !== Number(yearFilter)) return false;
+          }
+        }
+
+        if (!query) return true;
+        const tsRaw = String(o.timestamp || '').toLowerCase();
+        const tsFormatted = formatDateDisplay(o.timestamp).toLowerCase();
+        return (
+          o.id.toLowerCase().includes(query) ||
+          o.name.toLowerCase().includes(query) ||
+          o.phone.toLowerCase().includes(query) ||
+          o.note.toLowerCase().includes(query) ||
+          tsRaw.includes(query) ||
+          tsFormatted.includes(query)
+        );
+      });
+
+      const countEl = document.getElementById('filteredCountText');
+      if (countEl) {
+        countEl.textContent = filteredOrders.length === totalOrders
+          ? `${totalOrders} pesanan`
+          : `Menampilkan ${filteredOrders.length} dari ${totalOrders} pesanan`;
+      }
+
+      const tbody = document.getElementById('ordersTableBody');
+      tbody.textContent = '';
+
+      if (filteredOrders.length === 0) {
+        const emptyTr = document.createElement('tr');
+        const emptyTd = document.createElement('td');
+        emptyTd.colSpan = 8;
+        emptyTd.className = 'p-8 text-center text-gray-400';
+        emptyTd.textContent = totalOrders === 0
+          ? 'Belum ada pesanan di Google Sheets.'
+          : 'Tidak ada pesanan yang cocok dengan pencarian / filter.';
+        emptyTr.appendChild(emptyTd);
+        tbody.appendChild(emptyTr);
+        return;
+      }
+
+      filteredOrders.forEach(o => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-brand-cream/50 transition align-top';
+
+        // 1. ID Order & Waktu
+        const tdId = document.createElement('td');
+        tdId.className = 'p-3.5 whitespace-nowrap';
+        const idSpan = document.createElement('span');
+        idSpan.className = 'font-mono font-bold text-brand-sageDark block';
+        idSpan.textContent = o.id;
+        tdId.appendChild(idSpan);
+        if (o.timestamp) {
+          const dateSpan = document.createElement('span');
+          dateSpan.className = 'text-[11px] text-gray-400 block mt-0.5';
+          dateSpan.textContent = formatDateDisplay(o.timestamp);
+          tdId.appendChild(dateSpan);
+        }
+
+        // 2. Nama & Kontak WA
+        const tdCust = document.createElement('td');
+        tdCust.className = 'p-3.5';
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'font-bold text-gray-800 block';
+        nameSpan.textContent = o.name;
+        tdCust.appendChild(nameSpan);
+
+        const waUrl = buildCustomerWaUrl(o.phone, o.name, o.id);
+        if (waUrl) {
+          const waLink = document.createElement('a');
+          waLink.href = waUrl;
+          waLink.target = '_blank';
+          waLink.rel = 'noopener noreferrer';
+          waLink.title = 'Chat pelanggan via WhatsApp';
+          waLink.className = 'inline-flex items-center gap-1 text-emerald-600 hover:text-emerald-700 hover:underline font-mono mt-0.5';
+          const waIcon = document.createElement('i');
+          waIcon.className = 'fa-brands fa-whatsapp text-xs';
+          const phoneText = document.createElement('span');
+          phoneText.textContent = o.phone;
+          waLink.appendChild(waIcon);
+          waLink.appendChild(phoneText);
+          tdCust.appendChild(waLink);
+        } else {
+          const phoneSpan = document.createElement('span');
+          phoneSpan.className = 'text-gray-500 font-mono block mt-0.5';
+          phoneSpan.textContent = o.phone;
+          tdCust.appendChild(phoneSpan);
+        }
+
+        // 3. Alamat Pengiriman
+        const tdAddr = document.createElement('td');
+        tdAddr.className = 'p-3.5 text-gray-600 max-w-xs break-words';
+        tdAddr.textContent = o.address;
+
+        // 4. Item Pesanan (+ tag ringkas jumlah 250ml / 1L)
+        const tdItems = document.createElement('td');
+        tdItems.className = 'p-3.5 text-gray-700 max-w-sm break-words space-y-1';
+        const itemSpan = document.createElement('span');
+        itemSpan.className = 'block';
+        itemSpan.textContent = o.itemsText;
+        tdItems.appendChild(itemSpan);
+
+        const pillRow = document.createElement('div');
+        pillRow.className = 'flex flex-wrap gap-1';
+        if (o.qty250ml > 0) {
+          const p250 = document.createElement('span');
+          p250.className = 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-brand-sageLight text-brand-sageDark';
+          p250.textContent = `${o.qty250ml}× 250ml`;
+          pillRow.appendChild(p250);
+        }
+        if (o.qty1L > 0) {
+          const p1L = document.createElement('span');
+          p1L.className = 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-brand-butter text-amber-900';
+          p1L.textContent = `${o.qty1L}× 1 Liter`;
+          pillRow.appendChild(p1L);
+        }
+        if (pillRow.childNodes.length > 0) tdItems.appendChild(pillRow);
+
+        // 5. Kolom Catatan Pembeli
+        const tdNote = document.createElement('td');
+        tdNote.className = 'p-3.5 max-w-[180px] break-words';
+        if (o.note) {
+          const noteSpan = document.createElement('span');
+          noteSpan.className = 'inline-block text-[11px] bg-brand-butter/80 text-amber-900 px-2.5 py-1 rounded-xl italic';
+          noteSpan.textContent = o.note;
+          tdNote.appendChild(noteSpan);
+        } else {
+          const dash = document.createElement('span');
+          dash.className = 'text-gray-300';
+          dash.textContent = '-';
+          tdNote.appendChild(dash);
+        }
+
+        // 6. Metode Bayar
+        const tdPay = document.createElement('td');
+        tdPay.className = 'p-3.5 whitespace-nowrap';
+        const payBadge = document.createElement('span');
+        payBadge.className = 'px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-semibold inline-block';
+        payBadge.textContent = o.payment;
+        tdPay.appendChild(payBadge);
+
+        // 7. Total Bayar
+        const tdTotal = document.createElement('td');
+        tdTotal.className = 'p-3.5 text-right whitespace-nowrap';
+        const totalMain = document.createElement('span');
+        totalMain.className = 'font-bold text-gray-900 block';
+        totalMain.textContent = rupiah(o.total);
+        tdTotal.appendChild(totalMain);
+        if (o.discount > 0) {
+          const discSub = document.createElement('span');
+          discSub.className = 'text-[10px] text-emerald-600 font-semibold block';
+          discSub.textContent = 'Diskon -' + rupiah(o.discount);
+          tdTotal.appendChild(discSub);
+        }
+
+        // 8. Dropdown Status
+        const tdStatus = document.createElement('td');
+        tdStatus.className = 'p-3.5 whitespace-nowrap';
+        const select = document.createElement('select');
+        select.setAttribute('aria-label', `Ubah status pesanan ${o.id}`);
+        select.className = `px-2.5 py-1.5 rounded-xl border text-xs font-bold focus:outline-none cursor-pointer transition ${statusSelectClasses(o.status)}`;
+
+        const optionsList = ORDER_STATUSES.includes(o.status)
+          ? ORDER_STATUSES
+          : [o.status, ...ORDER_STATUSES];
+
+        optionsList.forEach(st => {
+          const opt = document.createElement('option');
+          opt.value = st;
+          opt.textContent = st;
+          if (st === o.status) opt.selected = true;
+          select.appendChild(opt);
+        });
+
+        select.addEventListener('change', () => updateOrderStatus(o, select));
+        tdStatus.appendChild(select);
+
+        tr.appendChild(tdId);
+        tr.appendChild(tdCust);
+        tr.appendChild(tdAddr);
+        tr.appendChild(tdItems);
+        tr.appendChild(tdNote);
+        tr.appendChild(tdPay);
+        tr.appendChild(tdTotal);
+        tr.appendChild(tdStatus);
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Perbarui seluruh KPI, grafik, panel efisiensi, laporan 250ml vs 1L, dan tabel pesanan
+    function renderAllViews() {
+      const totalOrders = currentOrders.length;
+      let totalQty250 = 0;
+      let totalQty1L = 0;
+      let ordersWith1L = 0;
+      let totalEstRev1L = 0;
+      let grossRevenue = 0;
+      let totalDiscount = 0;
+      let confirmedRevenue = 0;
+      let confirmedCount = 0;
+      let pendingCount = 0;
+
+      const variant250Counts = {};
+      const paymentCounts = { QRIS: 0, 'Transfer Bank': 0, COD: 0 };
+
+      currentOrders.forEach(o => {
+        grossRevenue += o.subtotal;
+        totalDiscount += o.discount;
+        totalQty250 += o.qty250ml;
+        totalQty1L += o.qty1L;
+        if (o.qty1L > 0) {
+          ordersWith1L += 1;
+          totalEstRev1L += o.estRev1L;
+        }
+
+        if (CONFIRMED_STATUSES.includes(o.status)) {
+          confirmedRevenue += o.total;
+          confirmedCount += 1;
+        }
+        if (o.status === 'Menunggu Konfirmasi') {
+          pendingCount += 1;
+        }
+
+        const payUpper = o.payment.toUpperCase();
+        if (payUpper.includes('QRIS')) paymentCounts.QRIS += 1;
+        else if (payUpper.includes('TRANSFER')) paymentCounts['Transfer Bank'] += 1;
+        else if (payUpper.includes('COD') || payUpper.includes('TUNAI')) paymentCounts.COD += 1;
+
+        o.variants250.forEach(v => {
+          variant250Counts[v.name] = (variant250Counts[v.name] || 0) + v.qty;
+        });
+      });
+
+      const aov = totalOrders > 0 ? Math.round(grossRevenue / totalOrders) : 0;
+      const sortedVariants250 = Object.entries(variant250Counts).sort((a, b) => b[1] - a[1]);
+
+      // Badge Sidebar & 4 Kartu KPI Utama
+      document.getElementById('navPendingBadge').textContent = String(pendingCount);
+      document.getElementById('kpiTotalOrders').textContent = String(totalOrders);
+      document.getElementById('kpiPendingOrders').textContent = `${pendingCount} Menunggu Konfirmasi`;
+
+      document.getElementById('kpiQty250').textContent = `${totalQty250} Botol`;
+      document.getElementById('kpiQty1LSub').textContent = `+ ${totalQty1L} Kemasan 1 Liter`;
+
+      document.getElementById('kpiGrossRevenue').textContent = rupiah(grossRevenue);
+      document.getElementById('kpiConfirmedRevenue').textContent = `Terkonfirmasi: ${rupiah(confirmedRevenue)}`;
+
+      if (sortedVariants250.length > 0) {
+        document.getElementById('kpiTopVariant250').textContent = sortedVariants250[0][0];
+        document.getElementById('kpiTopVariant250Qty').textContent = `Terjual ${sortedVariants250[0][1]}x`;
+      } else {
+        document.getElementById('kpiTopVariant250').textContent = '-';
+        document.getElementById('kpiTopVariant250Qty').textContent = '0x terjual';
+      }
+
+      // Bar Ringkasan Bawah Grafik Tren
+      document.getElementById('barTotalOrders').textContent = String(totalOrders);
+      document.getElementById('barGrossRevenue').textContent = rupiah(grossRevenue);
+      document.getElementById('barTotalDiscount').textContent = rupiah(totalDiscount);
+      document.getElementById('barAverageOrder').textContent = rupiah(aov);
+
+      // Panel Efisiensi Kanan
+      const confirmPct = totalOrders > 0 ? Math.round((confirmedCount / totalOrders) * 100) : 0;
+      document.getElementById('effConfirmPct').textContent = `${confirmPct}%`;
+      document.getElementById('effConfirmBar').style.width = `${confirmPct}%`;
+      document.getElementById('effConfirmSub').textContent = `${confirmedCount} dari ${totalOrders} pesanan Lunas / Dikirim / Selesai`;
+
+      const paymentItems = Object.entries(paymentCounts).map(([label, cnt]) => {
+        const pct = totalOrders > 0 ? Math.round((cnt / totalOrders) * 100) : 0;
+        return { label, pct, rightText: `${pct}% (${cnt})` };
+      });
+      renderProgressList('effPaymentList', paymentItems, 'bg-brand-sage');
+
+      const maxVar250 = sortedVariants250.length > 0 ? sortedVariants250[0][1] : 1;
+      const top3Items = sortedVariants250.slice(0, 3).map(([vName, qty]) => ({
+        label: vName,
+        pct: Math.round((qty / maxVar250) * 100),
+        rightText: `${qty}x`
+      }));
+      renderProgressList('effTopVariants250List', top3Items, 'bg-amber-500');
+      document.getElementById('eff1LSummaryBadge').textContent = `${totalQty1L} Kemasan`;
+
+      // Kartu Terpisah Susu Original 1 Liter di Tab Laporan
+      document.getElementById('rep1LTotalQty').textContent = `${totalQty1L} Kemasan`;
+      document.getElementById('rep1LOrderCount').textContent = `${ordersWith1L} Pesanan`;
+      document.getElementById('rep1LEstRevenue').textContent = rupiah(totalEstRev1L);
+
+      // Grafik, Kalkulator HPP, Opsi Tahun, dan Tabel Pesanan
+      populateYearFilterOptions();
+      renderTrendChart(currentOrders);
+      renderVariant250Chart(sortedVariants250, totalQty250);
+      updateFinancialCalculator();
+      renderOrdersTable();
+    }
+
+    // Proteksi CSV Formula Injection & format kutip ganda untuk Microsoft Excel
+    function formatCsvCell(value, isNumeric = false) {
+      if (isNumeric) return String(Number(value || 0));
+      let str = String(value ?? '').replace(/\r?\n/g, ' ');
+      if (/^[=+\-@\t\r]/.test(str)) {
+        str = "'" + str;
+      }
+      return '"' + str.replace(/"/g, '""') + '"';
+    }
+
+    // Ekspor seluruh pesanan ke file .csv (termasuk pemisahan Qty 250 ml, Qty 1 Liter & Catatan)
+    function exportOrdersToCSV() {
+      if (!currentOrders || currentOrders.length === 0) {
+        showAdminToast('Belum ada data pesanan untuk diekspor', true);
+        return;
+      }
+
+      const headers = [
+        'ID Order',
+        'Tanggal',
+        'Nama Pelanggan',
+        'No WhatsApp',
+        'Alamat Pengiriman',
+        'Qty Botol (250 ml)',
+        'Qty Kemasan (1 Liter)',
+        'Item Pesanan',
+        'Catatan Pembeli',
+        'Metode Bayar',
+        'Subtotal (Rp)',
+        'Diskon (Rp)',
+        'Total Bayar (Rp)',
+        'Status'
+      ];
+
+      const rows = currentOrders.map(o => [
+        formatCsvCell(o.id),
+        formatCsvCell(formatDateDisplay(o.timestamp) || o.timestamp),
+        formatCsvCell(o.name),
+        formatCsvCell(o.phone),
+        formatCsvCell(o.address),
+        formatCsvCell(o.qty250ml, true),
+        formatCsvCell(o.qty1L, true),
+        formatCsvCell(o.itemsText),
+        formatCsvCell(o.note),
+        formatCsvCell(o.payment),
+        formatCsvCell(o.subtotal, true),
+        formatCsvCell(o.discount, true),
+        formatCsvCell(o.total, true),
+        formatCsvCell(o.status)
+      ].join(','));
+
+      const csvContent = '\uFEFF' + [headers.map(h => formatCsvCell(h)).join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const now = new Date();
+      const dateTag = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `Pesanan_Gelas_Pagi_${dateTag}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showAdminToast('File CSV berhasil diunduh!');
+    }
+
+    // Inisialisasi halaman dashboard-admin.html saat dibuka
+    window.addEventListener('DOMContentLoaded', async () => {
+      currentAdminPin = sessionStorage.getItem(SESSION_PIN_KEY) || '';
+      if (!currentAdminPin) {
+        window.location.replace('admin.html');
+        return;
+      }
+
+      loadSavedHppInputs();
+      const loadingBanner = document.getElementById('loadingBanner');
+
+      // Gunakan cache segar (< 15 detik dari login admin.html) jika tersedia agar instan
+      try {
+        const rawCache = sessionStorage.getItem(SESSION_CACHE_KEY);
+        if (rawCache) {
+          sessionStorage.removeItem(SESSION_CACHE_KEY);
+          const cached = JSON.parse(rawCache);
+          if (cached && Date.now() - cached.ts < 15000 && cached.payload) {
+            currentOrders = parseOrdersPayload(cached.payload);
+            loadingBanner.classList.add('hidden');
+            renderAllViews();
+            document.getElementById('lastSyncText').textContent = 'Sinkron terakhir: ' + new Date().toLocaleTimeString('id-ID') + ' WIB';
+            return;
+          }
+        }
+      } catch (e) { /* lanjut fetch langsung ke Google Sheets */ }
+
+      try {
+        currentOrders = await fetchOrdersFromSheets(currentAdminPin);
+        loadingBanner.classList.add('hidden');
+        renderAllViews();
+        document.getElementById('lastSyncText').textContent = 'Sinkron terakhir: ' + new Date().toLocaleTimeString('id-ID') + ' WIB';
+      } catch (err) {
+        if (err.isAuthError) {
+          handleLogout();
+          return;
+        }
+        loadingBanner.classList.add('hidden');
+        renderAllViews();
+        showAdminToast(err.message || 'Gagal memuat data dari Google Sheets', true);
+      }
+    });
+  </script>
+</body>
+</html>
